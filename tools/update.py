@@ -13,8 +13,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from PIL import Image
 
-HANDLES = ['FutSheriff', 'AsyFutTrader', 'Fut_scoreboard', 'News_FC26', 'fifa_romania', 'FutPoliceLeaks', 'DetectiveFUT',
-           'EAsportsFCleak', 'FutReveal', 'MercadoFCleaks', 'Futdonk', 'WeaverFUT', 'KillerFutCoins']
+HANDLES = ['FutSheriff', 'AsyFutTrader', 'Fut_scoreboard', 'fifa_romania', 'FutPoliceLeaks', 'DetectiveFUT', 'Futdonk']
+OUT = {'futreveal', 'killerfutcoins', 'weaverfut', 'mercadofcleaks', 'easportsfcleak', 'news_fc26'}  # vom Nutzer entfernt: auch als Repost nicht übernehmen
 API, UA = 'https://api.fxtwitter.com/2/profile/', 'EAFCLeakPage/1.0'
 WAYS = ['/statuses?count=30', '/statuses?count=30&with_replies=1', '/media?count=30']  # je nach Account antwortet nicht jeder
 KEEP_DAYS, NEW_DAYS, REPUBLISH_H = 7, 3, 3
@@ -213,7 +213,7 @@ def message(items, old):
 def fetch(D):
     P = json.loads((D / 'posts.json').read_text())
     byid, drop = {p['id']: p for p in P['posts']}, set(P.get('drop', []))
-    now, new, acc = int(time.time() * 1000), {}, {a['handle']: a for a in P['accounts']}
+    now, new, acc = int(time.time() * 1000), {}, {a['handle']: a for a in P['accounts'] if a['handle'] in HANDLES}
     last = max((a.get('okAt') or 0 for a in P['accounts']), default=0)
     found = accounts([h for h in HANDLES if (acc.get(h) or {}).get('okAt', 0) < now - 2 * 864e5])
     for h, own, why in found:
@@ -225,7 +225,7 @@ def fetch(D):
             p, rt = base(s), bool(s.get('reposted_by'))
             if not rt:
                 a['name'] = p['name']
-            if p['id'] in drop or skip(p['text']) or p['ts'] < now - NEW_DAYS * 864e5:
+            if p['handle'].lower() in OUT or p['id'] in drop or skip(p['text']) or p['ts'] < now - NEW_DAYS * 864e5:
                 continue
             if p['id'] not in byid:
                 p['st'] = status(p['text'])
