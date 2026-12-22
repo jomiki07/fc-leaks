@@ -17,7 +17,7 @@ HANDLES = ['FutSheriff', 'AsyFutTrader', 'Fut_scoreboard', 'fifa_romania', 'FutP
 OUT = {'futreveal', 'killerfutcoins', 'weaverfut', 'mercadofcleaks', 'easportsfcleak', 'news_fc26'}  # vom Nutzer entfernt: auch als Repost nicht übernehmen
 API, UA = 'https://api.fxtwitter.com/2/profile/', 'EAFCLeakPage/1.0'
 WAYS = ['/statuses?count=30', '/statuses?count=30&with_replies=1', '/media?count=30']  # je nach Account antwortet nicht jeder
-KEEP_DAYS, NEW_DAYS, REPUBLISH_H = 7, 3, 3
+KEEP_DAYS, NEW_DAYS, REPUBLISH_H = 7, 3, .75  # der Tab Quellen zeigt den Stand je Leaker, darum jeden stündlichen Lauf hochladen
 PAUSES = [0, 8, 20, 35, 50, 60]  # Aussetzer von FxTwitter dauern oft Minuten: fehlende Accounts nach diesen Pausen (s) erneut fragen
 ALARM_H = 8  # so lange darf kein einziger Account antworten, bevor der Auftrag Bescheid gibt
 AD = re.compile(r'coin ?shop|futcoin|(buy|cheap|safe|sell).{0,25}coins|fc ?27 coins|\d+ ?% ?(off|discount)|use code|promo ?code|discount|giveaway|whop\.com|t\.me/|discord\.(gg|com)|my discord|trading group|join (us|now|my|our)|follow .{0,30}to (win|enter)|without the grind|futdeepview', re.I)
@@ -306,7 +306,7 @@ def finish(D):
     P['drop'] = P.get('drop', [])[-300:]
     if any(a['okAt'] == now for a in P['accounts']):
         P['checkedAt'] = now
-    if not added and not files and now - prev < REPUBLISH_H * 36e5:
+    if not added and not files and (now - prev < REPUBLISH_H * 36e5 or P.get('checkedAt') == prev):  # niemand erreicht: Stand bleibt
         print('NICHTS ZU VERÖFFENTLICHEN')
         return
     (D / 'posts.json').write_text(json.dumps(P, ensure_ascii=False, separators=(',', ':')))
