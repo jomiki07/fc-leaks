@@ -406,13 +406,12 @@ const mix=(a,b,p)=>a+(b-a)*p,clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),put=(parts
 // Feder mit Anfangstempo: Der Verlauf wird vorab berechnet und läuft dann ohne JavaScript, deshalb ruckelt nichts.
 // Bis zum ersten Bild gilt die Startlage, sonst blitzt in Safari kurz das Ziel auf. stop() hält an und liefert den Stand, damit der Finger eine laufende Bewegung übernehmen kann
 // lag = so viele Bilder ruhig an der Startstelle warten, bis Safari alles gezeichnet hat, dann läuft off und die Bewegung beginnt.
-// at = [Stelle, Aufgabe]: wird ausgeführt, sobald die Bewegung dort vorbeikommt
-const settle=(from,to,v,parts,done,{e=.4,cut=0,K=330,C=33,at,lag=0,off}={})=>{if(calm.matches){off?.();at?.[1]();put(parts,to);done?.();return null}put(parts,from);
+const settle=(from,to,v,parts,done,{e=.4,cut=0,K=330,C=33,lag=0,off}={})=>{if(calm.matches){off?.();put(parts,to);done?.();return null}put(parts,from);
  const xs=[from],side=Math.sign(to-from),end=Math.abs(to-from)*cut;let x=from,s=v*1000;
  for(let i=0;i<90;i++){for(let j=0;j<4;j++){s+=(-K*(x-to)-C*s)/240;x+=s/240}if(cut?(to-x)*side<=end:Math.abs(x-to)<e&&Math.abs(s)<e*25)break;xs.push(x)}
- xs.push(to);const T=1000/60;let as=null,over=false,ran=false,raf=0;
- const pass=()=>{if(at&&!ran){ran=true;at[1]()}},fin=()=>{if(over)return;over=true;cancelAnimationFrame(raf);if(!as)off?.();pass();put(parts,to);as?.forEach(a=>a.cancel());done?.()},
- run=()=>{if(over)return;if(lag-->0){raf=requestAnimationFrame(run);return}off?.();as=parts.map(([el,f])=>el.animate(xs.map(f),{duration:(xs.length-1)*T,fill:'both'}));as[0].onfinish=fin;if(at)setTimeout(()=>over||pass(),Math.max(0,xs.findIndex(x=>(x-at[0])*side>=0))*T)};run();
+ xs.push(to);const T=1000/60;let as=null,over=false,raf=0;
+ const fin=()=>{if(over)return;over=true;cancelAnimationFrame(raf);if(!as)off?.();put(parts,to);as?.forEach(a=>a.cancel());done?.()},
+ run=()=>{if(over)return;if(lag-->0){raf=requestAnimationFrame(run);return}off?.();as=parts.map(([el,f])=>el.animate(xs.map(f),{duration:(xs.length-1)*T,fill:'both'}));as[0].onfinish=fin};run();
  return{stop(){over=true;if(!as){cancelAnimationFrame(raf);return from}const q=(+as[0].currentTime||0)/T,i=Math.floor(q),x=i>=xs.length-1?to:mix(xs[i],xs[i+1],q-i);put(parts,x);as.forEach(a=>a.cancel());return x},finish:fin}};
 // Nach der Landung bleibt das fliegende Bild noch drei Bilder lang deckungsgleich liegen, bis das echte darunter gezeichnet ist
 const hold=(f,n=3)=>{if(calm.matches)return f();const t=()=>n-->0?requestAnimationFrame(t):f();t()};
@@ -440,8 +439,8 @@ const seen=e=>{const r=e?.getBoundingClientRect();return r&&r.width&&r.bottom>0&
 const low=()=>isPlain()?sheet.offsetHeight-$('info').offsetTop+30:innerHeight;
 const pull=()=>{const h=low(),k=isPlain()?0:.1;return[[sheet,y=>({transform:`translate3d(0,${y}px,0) scale(${1-clamp(y/h,0,1)*k})`})],[dim,y=>({opacity:1-clamp(y/h,0,1)})]]};
 
-// Bild fliegt aus der Liste in den geöffneten Leak und wieder zurück. Auf dem Rückweg liegt das kleine Bild schon fertig darunter,
-// bevor das fliegende verblasst: Safari braucht dafür ein paar Bilder, sonst ist die Karte kurz leer
+// Bild fliegt aus der Liste in den geöffneten Leak und wieder zurück. Es ist immer nur eines zu sehen: Auf dem Rückweg erscheint das kleine
+// erst, wenn das fliegende genau darüber liegt. Das bleibt dann noch kurz liegen, bis Safari das kleine gezeichnet hat, und blendet darüber aus
 const fly=(img,pic,out,v,done,p0=out?0:1,off)=>{const b=img.getBoundingClientRect(),r=pic.getBoundingClientRect(),[ox,oy]=getComputedStyle(pic).objectPosition.split(' ').map(x=>parseFloat(x)/100),s=Math.max(r.width/b.width,r.height/b.height),w=r.width/s,h=r.height/s,l=(b.width-w)*ox,t=(b.height-h)*oy,
  A={x:b.left,y:b.top,s:1},C={x:r.left-l*s,y:r.top-t*s,s},rad=parseFloat(getComputedStyle(pic).borderRadius)||parseFloat(getComputedStyle(pic.closest('.th,button')).borderRadius)||0,im=flyer.firstChild;
  im.style.background=img.complete&&img.naturalWidth?'':`url(${pic.src}) center/100% 100%`;im.src=img.src;for(const e of[flyer,im]){e.style.width=b.width+'px';e.style.height=b.height+'px'}flyer.hidden=false;img.style.visibility='hidden';
@@ -449,7 +448,7 @@ const fly=(img,pic,out,v,done,p0=out?0:1,off)=>{const b=img.getBoundingClientRec
  frame=p=>{const{X,Y,sx,sy}=at(p);return{transform:`translate3d(${X}px,${Y}px,0) scale(${sx},${sy})`}},
  inner=p=>{const{X,Y,sx,sy}=at(p),z=mix(1,s,p);return{transform:`translate3d(${(mix(A.x,C.x,p)-X)/sx}px,${(mix(A.y,C.y,p)-Y)/sy}px,0) scale(${z/sx},${z/sy})`}},
  round=p=>{const{sx,sy}=at(p),q=Math.max(0,mix(18,rad,p));return{borderRadius:`${q/sx}px/${q/sy}px`}};
- return settle(p0,out?1:0,out?clamp(v/((C.y-A.y)||1),-.004,.012):0,[[flyer,frame],[im,inner],[flyer,round],...(out?[[flyer,p=>({opacity:clamp((.995-p)/.015,0,1)})]]:[])],()=>{flight=null;done()},out?{cut:.005,K:440,C:39,at:[.7,()=>{pic.style.opacity=''}]}:{e:.002,lag:2,off})};
+ return settle(p0,out?1:0,out?clamp(v/((C.y-A.y)||1),-.004,.012):0,[[flyer,frame],[im,inner],[flyer,round]],()=>{flight=null;done()},out?{cut:.002,K:440,C:39}:{e:.002,lag:2,off})};
 const fade=(e,a,b,ms)=>{if(calm.matches){e.style.opacity=b;return}e.style.opacity=a;const n=e.animate({opacity:[a,b]},{duration:ms,easing:'ease-out',fill:'both'});n.onfinish=()=>{e.style.opacity=b;n.cancel()}};
 
 // Bilder des ausgewählten Beitrags einsetzen; ohne Bild steht dort nur ein Hinweis
@@ -482,7 +481,7 @@ function open(id,i,el){const p=find(id);if(!p||cur)return;const x0=p.all[i];p.h=
   ani={stop(){cancelAnimationFrame(id2);sheet.style.opacity='';return y}};if(n)near(i,shot)}}
 const shut=(v=0)=>{if(!cur||busy)return;busy=true;land();const y=ani?ani.stop():dy;ani=null;put(pull(),y);
  const i=at(),back=!isPlain()&&cur.pics[i]?.f===cur.from&&seen(src),p0=back&&flight?clamp(flight.stop(),0,1):0;if(!back)flight?.finish();
- if(back){dress(false);fade(sheet,+getComputedStyle(sheet).opacity,0,200);fade(dim,+getComputedStyle(dim).opacity,0,260);flight=fly(shot(i),back,1,v,()=>box.close(),p0)}
+ if(back){dress(false);fade(sheet,+getComputedStyle(sheet).opacity,0,200);fade(dim,+getComputedStyle(dim).opacity,0,260);flight=fly(shot(i),back,1,v,()=>{back.style.opacity='';hold(()=>{if(calm.matches)return box.close();flyer.animate({opacity:[1,0]},{duration:80,easing:'ease-out',fill:'forwards'}).onfinish=()=>box.close()},2)},p0)}
  else{if(src)src.style.opacity='';settle(y,low(),v,pull(),()=>box.close(),{cut:.004})}};
 box.onclose=()=>{if(!document.documentElement.classList.contains('keys'))document.activeElement?.blur();const done=view==='start'&&cur&&document.querySelector(`.hero>button[data-open="${cur.id}"]`);if(src)src.style.opacity='';cur=src=F=ani=flight=landed=null;busy=false;dy=0;document.documentElement.classList.remove('lock');sl.innerHTML=reel.innerHTML='';full.hidden=flyer.hidden=true;box.classList.remove('held');for(const e of[sheet,dim,flyer,flyer.firstChild,...trim().map(t=>t[0])]){e.getAnimations().forEach(a=>a.cancel());e.style.cssText=''}
  if(done){const next=()=>{if(view!=='start'||cur||!done.isConnected)return;recount();shift($('p-start'),'.hero>button,.none,#trends,#themes',()=>{done.remove();draw()})};
@@ -518,7 +517,7 @@ const spot=i=>{const r=shot(i).getBoundingClientRect();return[r.left+r.width/2-F
 const openFull=i=>{if(!cur?.pics.length||busy||F||flight&&performance.now()-cur.t0<260)return;arrive();ani?.finish?.();build(i);const m=shot(i),s=spot(i);[F.X,F.Y,F.z]=s;F.o=0;F.r=18;place();go(0,0,1,1,0,hi,{lag:2,off:()=>{m.style.visibility='hidden'}});$('fclose').focus({preventScroll:true})};
 const closeFull=(v=0)=>{if(!F||F.shut)return;F.run?.stop();F.roll?.stop();F.shut=true;full.classList.add('bare');const i=F.i,f=F,m=shot(i);F.x=-i*F.S;reel.style.transform=tf(F.x,0,1);
  for(const d of sl.children)d.firstElementChild.style.visibility='';sl.scrollLeft=i*sl.clientWidth;count();m.style.visibility='hidden';const s=spot(i);
- go(s[0],s[1],s[2],0,clamp(v,-.004,.01),()=>{m.style.visibility='';hold(()=>{if(F!==f)return;full.hidden=true;reel.innerHTML='';F=null;near(i,shot)})},{r:18,cut:.003,K:400,C:37,at:[.985,()=>{m.style.visibility=''}]})};
+ go(s[0],s[1],s[2],0,clamp(v,-.004,.01),()=>{m.style.visibility='';hold(()=>{if(F!==f)return;full.hidden=true;reel.innerHTML='';F=null;near(i,shot)})},{r:18,cut:.002,K:400,C:37})};
 const room=z=>{const[w,h]=F.size[F.i];return[Math.max(0,(w*z-F.W)/2),Math.max(0,(h*z-F.H)/2)]},rub=(v,b)=>Math.abs(v)<=b?v:Math.sign(v)*(b+(Math.abs(v)-b)*.35);
 const zoomAt=(x,y,z)=>{const k=z/F.z,a=x-F.W/2,b=y-F.H/2,[bx,by]=room(z);return[clamp(a-(a-F.X)*k,-bx,bx),clamp(b-(b-F.Y)*k,-by,by),z]};
 // Nach dem Loslassen: Zoom und Lage in die Grenzen holen, mit etwas Nachlauf
