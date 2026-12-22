@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>EA FC Leaks</title>
+<meta name="description" content="Aktuelle EA-FC- und Ultimate-Team-Leaks von X auf einen Blick">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' 'unsafe-inline';style-src 'unsafe-inline';img-src 'self' data: blob:;connect-src 'self';manifest-src 'self';worker-src 'self';base-uri 'none';form-action 'none'">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme:dark)">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="EA FC Leaks"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="icon" type="image/png" href="icons/icon-192.png"><link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#000,#fff);--dim:light-dark(#3c3c43b8,#ebebf5ad);--fill:light-dark(#7878801f,#7676803d);--line:light-dark(#3c3c4329,#54545899);--hot:light-dark(#d70f37,#ff4660);--gap:16px;
+--glass:light-dark(#ffffffb8,#232327b3);--rim:light-dark(#fff,#ffffff80);--rim2:light-dark(#ffffff59,#ffffff14);--lens:light-dark(#00000012,#ffffff24);
+--ease:cubic-bezier(.32,.72,0,1);--spring:cubic-bezier(.3,1.35,.5,1);--font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif}
+@supports(transition-timing-function:linear(0,1)){:root{--spring:linear(0,.036 2.6%,.143 5.6%,.62 14.9%,.813 19.6%,.943 24.6%,1.018 30.2%,1.042 34.7%,1.046 40%,1.012 57%,1.001 72%,1)}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;background:var(--bg)}html.lock{overflow:hidden}
+body{margin:0;color:var(--ink);font:15px/1.38 var(--font);letter-spacing:-.012em;overflow-x:clip;padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(98px + env(safe-area-inset-bottom,0px));-webkit-font-smoothing:antialiased}
+button,input{font:inherit;letter-spacing:inherit;color:inherit}button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+/* Fokusrahmen nur bei Tastaturbedienung: Safari zeigt ihn sonst auch nach dem Schließen eines Leaks per Finger */
+:focus{outline:none}.keys :focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+h1,h2,h3{margin:0;letter-spacing:-.022em;text-wrap:balance}
+[hidden]{display:none!important}
+.wrap{position:relative;max-width:1180px;margin:auto;padding-left:max(var(--gap),env(safe-area-inset-left,0px));padding-right:max(var(--gap),env(safe-area-inset-right,0px))}
+.top{padding-top:12px;display:flex;align-items:baseline;justify-content:space-between;gap:14px}h1{font-size:27px;line-height:1.1;font-weight:780;flex:none}
+#state{margin:0;color:var(--dim);font-size:13px;font-weight:500;text-align:right}
+.row{display:flex;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}.row::-webkit-scrollbar{display:none}.row>*{flex:none}
+.edge{margin-inline:calc(50% - 50vw);padding-inline:max(var(--gap),calc(50vw - 590px + var(--gap)))}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* Glas: nur für schwebende Bedienelemente. Tönung, Unschärfe, Lichtkante, Lichtpunkt unter dem Finger */
+.glass{position:relative;isolation:isolate;background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(2);backdrop-filter:blur(22px) saturate(2);box-shadow:0 10px 34px light-dark(#0000002b,#00000073),0 1px 3px #0000001f,inset 0 -10px 18px -12px var(--rim2),inset 0 8px 14px -10px var(--rim2)}
+.glass::before,.glass::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none}
+.glass::after{padding:1px;background:linear-gradient(155deg,var(--rim),var(--rim2) 28%,transparent 50%,var(--rim2) 74%,var(--rim));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);z-index:2}
+.glass::before{z-index:-1;background:radial-gradient(circle 90px at var(--x,50%) var(--y,50%),light-dark(#ffffffe6,#ffffff57),transparent);opacity:0;transition:opacity .5s}
+.glass:active::before{opacity:1;transition-duration:.08s}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){:root{--glass:light-dark(#fff,#2c2c2e)}.glass{-webkit-backdrop-filter:none;backdrop-filter:none}}
+
+/* Farbstimmung hinter dem Kopf, aus dem gerade sichtbaren Leak */
+#amb{position:absolute;inset:0 0 auto;height:760px;overflow:hidden;pointer-events:none;-webkit-mask:linear-gradient(#000 35%,transparent);mask:linear-gradient(#000 35%,transparent)}
+#amb canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .9s}#amb .on{opacity:.5}
+@media(prefers-color-scheme:light){#amb .on{opacity:.34}}
+:root[data-theme=dark] #amb .on{opacity:.5}:root[data-theme=light] #amb .on{opacity:.34}
+/* Weicher Rand oben, sobald Inhalt unter die Leiste läuft */
+#rim{position:fixed;inset:0 0 auto;height:92px;z-index:3;pointer-events:none;opacity:0;transition:opacity .3s;background:linear-gradient(var(--bg),transparent);}.far #rim{opacity:.95}
+#foot{position:fixed;inset:auto 0 0;height:100px;z-index:4;pointer-events:none;background:linear-gradient(transparent,color-mix(in srgb,var(--bg) 78%,transparent))}
+
+#who{gap:2px;padding-block:12px 2px;padding-left:max(6px,calc(50vw - 590px + var(--gap) - 10px))}
+#who button{width:68px;text-align:center;font-size:11px;letter-spacing:-.02em;line-height:1.2;font-weight:500;color:var(--dim)}
+#who i{display:grid;width:48px;height:48px;margin:0 auto 4px;border-radius:50%;padding:3px;box-shadow:inset 0 0 0 1.5px var(--line);transition:transform .5s var(--spring)}
+#who .fresh i{box-shadow:inset 0 0 0 2px var(--hot)}
+#who [aria-pressed=true]{color:var(--ink);font-weight:650}#who [aria-pressed=true] i{box-shadow:inset 0 0 0 2px var(--ink)}
+#who img,#who svg{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}#who svg{padding:11px;background:var(--fill);color:var(--ink);fill:currentColor;stroke:none}
+#who span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#who button:active i{transform:scale(.9)}
+
+/* Titelkarten: Das Bild läuft gespiegelt und unscharf unter dem Text weiter */
+.hero{gap:10px;padding-block:10px 18px;scroll-snap-type:x mandatory;scroll-padding-inline:max(var(--gap),calc(50vw - 590px + var(--gap)))}
+.hero>button{position:relative;width:216px;border-radius:24px;overflow:hidden;text-align:left;color:#fff;scroll-snap-align:start;display:flex;flex-direction:column;box-shadow:0 8px 20px -8px #0000004d;transition:transform .5s var(--spring);transform:translateZ(0)}
+.hero>button:active,.tile:active{transform:scale(.965)}
+.hero .pic{position:relative;z-index:1;display:block;width:100%;aspect-ratio:1;object-fit:cover;object-position:top;-webkit-mask:linear-gradient(#000 80%,transparent);mask:linear-gradient(#000 80%,transparent)}
+.mir{position:absolute;inset:auto 0 0;height:44%;overflow:hidden}.mir canvas{display:block;width:100%;height:100%;opacity:0;transition:opacity .35s}.mir .on,#back.on{opacity:1}
+.mir::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent,#0006)}
+.hero div{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:8px;margin-top:-8px;padding:0 14px 13px;min-height:76px}
+.hero h2{font-size:15.5px;line-height:1.2;font-weight:680;letter-spacing:-.015em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.hero p{margin:0;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:#ffffffe0}
+.hero p span:not(.tag){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hero .av{width:18px;height:18px}
+.av{width:26px;height:26px;border-radius:50%;object-fit:cover;flex:none;background:var(--fill)}
+.hero .tag{position:absolute;z-index:3;left:10px;top:10px;background:var(--hot);color:light-dark(#fff,#2b0007);font-size:12px;font-weight:750;line-height:22px;padding:0 9px;border-radius:99px;box-shadow:0 2px 8px #0006}
+.hero .say{display:flex;align-items:flex-end;padding:44px 14px 26px;font-size:15px;line-height:1.35;color:#ffffffc7;overflow:hidden;-webkit-mask:none;mask:none}.hero .say span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden;overflow-wrap:anywhere}
+
+.day{font-size:18px;font-weight:700;line-height:1.2}.day{margin:18px 0 8px}
+.tr{display:grid!important;grid-auto-flow:column;grid-template-rows:repeat(3,auto);grid-auto-columns:min(74vw,300px);column-gap:16px;padding-block:4px 14px;scroll-snap-type:x mandatory;scroll-padding-inline:max(var(--gap),calc(50vw - 590px + var(--gap)))}
+.tr button{display:flex;align-items:center;gap:11px;text-align:left;scroll-snap-align:start;border-radius:18px;transition:opacity .2s}.tr button:active{opacity:.5}
+.tr>button>img,.tr .no{width:42px;height:42px;border-radius:11px;object-fit:cover;object-position:top;background:var(--fill);flex:none;margin-block:6px}
+.tr .no{display:grid;place-items:center}.tr .no svg{width:24px;height:24px;fill:currentColor;stroke:none}
+.tr .t{flex:1;padding-block:6px;align-self:stretch;display:flex;align-items:center;gap:10px;border-bottom:.5px solid var(--line)}.tr button:nth-child(3n) .t,.tr button:last-child .t{border:0}.tr .t>span:first-child{flex:1}
+.tr b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:14.5px;line-height:1.22;font-weight:600}.tr small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;font-size:12.5px;color:var(--dim)}
+.stack{display:flex;padding-left:10px;flex:none}.stack .av{width:22px;height:22px;box-shadow:0 0 0 1.5px var(--bg);margin-left:-7px}.f .stack .av{width:18px;height:18px;box-shadow:0 0 0 1.5px var(--card)}.f .stack,.hero .stack,#info .stack{padding-left:7px}.f span.stack{flex:none}.hero p span.stack:not(.tag){overflow:visible}.hero .stack .av,#info .stack .av{box-shadow:none}#info .hd .stack{flex:none}#info .hd .stack .av{width:34px;height:34px;margin-left:-12px;box-shadow:0 0 0 2px var(--glass)}#info .hd .stack{padding-left:12px}
+
+/* Jede Ansicht bleibt fertig aufgebaut liegen, ein Tabwechsel schaltet nur um. .out ist die gehende Ansicht während der Überblendung */
+.pane.off{position:absolute;left:var(--gap);right:var(--gap);height:0;overflow:hidden;visibility:hidden;pointer-events:none}.pane.out{overflow:visible;visibility:visible}
+@supports(content-visibility:hidden){.pane.off{visibility:visible;content-visibility:hidden}.pane.out{content-visibility:visible}}
+/* Startseite */
+#themes .tm:active{opacity:.6}.more svg{width:16px;height:16px;color:var(--dim);stroke-width:2.6;flex:none}
+.hdr h2{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:700}.hdr h2 small{font-size:13px;font-weight:500;color:var(--dim);letter-spacing:0}#hero .hdr{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin-top:4px}#hero .hero{padding-top:0}
+.none{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:62px;margin-bottom:16px;padding:8px 12px 8px 16px;border-radius:18px;background:var(--card);text-align:left;transition:opacity .2s}.none:active{opacity:.6}.none b{display:block;font-size:15px;font-weight:620}.none small{font-size:13px;color:var(--dim)}.none .more{flex:none;color:var(--hot)}.none .more svg{color:inherit}
+.pill{background:var(--hot);color:light-dark(#fff,#2b0007);font-size:12px;font-weight:700;line-height:20px;padding:0 8px;border-radius:99px;letter-spacing:0}.nn{color:var(--hot);font-weight:650}
+#themes .hdr,#trends .hdr{display:flex;align-items:center;justify-content:space-between;margin-top:2px}.more{display:flex;align-items:center;gap:3px;min-height:44px;font-size:14px;font-weight:600;color:var(--dim)}
+.tms{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.tm{display:flex;align-items:center;gap:8px;padding:9px 9px 9px 13px;border-radius:18px;background:var(--card);text-align:left;transition:opacity .2s}.tm span{flex:1}.tm b{display:block;font-size:14.5px;line-height:1.2;font-weight:620}.tm small{font-size:12.5px;color:var(--dim)}.tm img{width:42px;height:42px;border-radius:11px;object-fit:cover;object-position:top;flex:none}
+@media(min-width:760px){.tms{grid-template-columns:repeat(4,1fr)}}
+#bar{position:sticky;top:calc(10px + env(safe-area-inset-top,0px));z-index:4;display:flex;justify-content:center;gap:8px;margin:12px 0 4px}#tag{flex:none}#tag .av{width:26px;height:26px;margin-left:-8px}
+#bar>.glass{border-radius:99px;max-width:100%}
+#topics{position:relative;border-radius:99px;padding:0 2px}
+#topics em,.new{font-style:normal;display:inline-block;background:var(--hot);color:light-dark(#fff,#2b0007);font-size:11px;font-weight:700;line-height:17px;padding:0 6px;border-radius:99px;letter-spacing:0}#topics em{margin-left:3px;min-width:18px}.new{vertical-align:1.5px}
+#topics button{position:relative;height:44px;padding:0 14px;border-radius:99px;font-size:14px;font-weight:600;white-space:nowrap}
+.thumb{position:absolute!important;left:0;top:4px;bottom:4px;width:0;border-radius:99px;background:var(--lens);box-shadow:inset 0 0 0 .5px var(--rim2);transform-origin:0 0;transition:opacity .2s}
+#tag{height:44px;padding:0 9px 0 17px;align-items:center;gap:9px;font-weight:620;font-size:14.5px;display:flex}#tag svg{width:26px;height:26px;padding:7px;border-radius:50%;background:var(--lens);stroke-width:3}
+.cols{display:flex;gap:14px;align-items:flex-start}.cols>div{flex:1;background:var(--card);border-radius:22px;overflow:hidden}
+article{position:relative;display:flex;gap:12px;padding:12px}article+article::before{content:"";position:absolute;top:0;right:0;left:12px;border-top:.5px solid var(--line)}
+.hit{position:absolute;inset:0;z-index:1;transition:background .3s}.hit:active{background:var(--fill)}.keys .hit:focus-visible{outline-offset:-3px;border-radius:22px}
+.th{position:relative;flex:none;width:84px;height:84px;border-radius:14px;overflow:hidden;background:var(--fill)}.th img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 22%}
+.cnt{position:absolute;right:5px;bottom:5px;min-width:20px;text-align:center;background:#000000ad;color:#fff;font-size:11px;font-weight:650;line-height:18px;padding:0 6px;border-radius:99px}
+.txt{flex:1;display:flex;flex-direction:column;gap:3px;overflow-wrap:anywhere}
+.txt h3{font-size:15.5px;line-height:1.25;font-weight:620;letter-spacing:-.014em;text-wrap:pretty;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.rt{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:550;color:var(--dim)}.rt svg{width:14px;height:14px;flex:none}.rt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.up{color:var(--hot);font-weight:650}.up svg{stroke-width:2.6}
+.o{margin:0;color:var(--dim);font-size:13.5px;line-height:1.35;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.st{align-self:flex-start;font-size:11.5px;font-weight:600;padding:1.5px 8px;border-radius:99px;background:var(--fill);margin-top:1px}
+.quote{margin-top:4px;padding:7px 10px;border-radius:12px;background:var(--fill)}.quote .w{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--dim)}.quote .w span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.quote .w b{color:var(--ink);font-weight:620}
+.quote .av{width:16px;height:16px}.quote .o{margin-top:2px;font-size:13px;color:var(--ink)}
+footer.f{display:flex;align-items:center;gap:6px;height:22px;margin-top:auto;font-size:12.5px;color:var(--dim)}
+.f .av{width:18px;height:18px}.f b{color:var(--ink);font-weight:580;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.f span{flex:1 0 auto;white-space:nowrap}
+.f .ic{z-index:2;position:relative;margin:-11px -7px}.f .ic svg{width:18px;height:18px}.f .ic:last-child{margin-right:-13px}
+.dot{flex:none!important;width:7px;height:7px;border-radius:50%;background:var(--hot)}
+.ic{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:var(--ink);flex:none;transition:transform .5s var(--spring)}.ic:active{transform:scale(.86)}.ic svg{width:22px;height:22px}
+.ic[aria-pressed=true]{color:var(--hot)}.ic[aria-pressed=true] svg{fill:currentColor}
+
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-top:14px;border-radius:22px;overflow:hidden}
+@media(max-width:900px){.grid{grid-template-columns:repeat(3,1fr)}}@media(max-width:560px){.grid{grid-template-columns:repeat(2,1fr);margin-inline:calc(var(--gap)*-1);border-radius:0}}
+.tile{aspect-ratio:1;overflow:hidden;background:var(--fill);transition:transform .5s var(--spring)}.tile img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.find{position:sticky;top:calc(10px + env(safe-area-inset-top,0px));z-index:4;margin-top:12px;border-radius:99px}.find svg{position:absolute;left:15px;top:12px;width:20px;height:20px;stroke-width:2.2}
+#q{width:100%;height:44px;padding:0 16px 0 43px;border:0;border-radius:99px;background:none;appearance:none;font-size:17px}#q::placeholder{color:var(--dim);opacity:1}
+.all{display:block;margin:16px auto 0;min-height:44px;padding:0 20px;border-radius:99px;background:var(--fill);font-size:14px;font-weight:600}.all:active{opacity:.6}
+.empty{margin:64px auto;text-align:center;color:var(--dim);max-width:30ch}.empty b{display:block;color:var(--ink);font-size:18px;line-height:1.2;margin-bottom:6px}
+#src{margin:22px 0 0;color:var(--dim);font-size:13px}#src summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}#src p{margin:0 0 8px;max-width:64ch}
+#acc{list-style:none;padding:0;margin:14px 0 0;max-width:460px}#acc li{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:13.5px}#acc span{flex:1;color:var(--ink)}
+
+/* Tableiste: schrumpft beim Runterscrollen, kommt beim Hochscrollen zurück */
+#dock{position:fixed;z-index:5;left:50%;translate:-50% 0;bottom:max(14px,calc(env(safe-area-inset-bottom,0px) - 10px));width:min(calc(100vw - 32px),360px);display:flex;justify-content:space-between;pointer-events:none}#dock>*{pointer-events:auto}
+nav{display:flex;width:calc(100% - 66px);height:56px;padding:4px;border-radius:99px}
+#dock>*{transition:transform .42s var(--ease),opacity .28s,visibility .28s}#nav,#mini{transform-origin:0 100%}#go{transform-origin:100% 100%}
+#mini{position:absolute;left:0;bottom:0;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:var(--hot);opacity:0;visibility:hidden;transform:scale(1.25)}#mini svg{width:21px;height:21px;fill:currentColor;stroke-width:1}
+nav button{position:relative;flex:1 1 0;border-radius:99px;display:grid;place-content:center;justify-items:center;gap:1px;font-size:10.5px;line-height:1.15;font-weight:600;letter-spacing:0;overflow:hidden}
+#new{position:absolute;top:3px;left:calc(50% + 5px);min-width:17px;padding:0 5px;border-radius:99px;background:var(--hot);color:light-dark(#fff,#2b0007);font-style:normal;font-size:10.5px;font-weight:750;line-height:17px;text-align:center}
+nav svg{width:21px;height:21px;fill:currentColor;stroke-width:1}nav button:active svg{transform:scale(.88)}nav svg,#go svg{transition:transform .5s var(--spring)}
+nav [aria-current=page],#go[aria-current=page]{color:var(--hot)}
+nav .thumb{left:4px;width:calc((100% - 8px)/4)}
+#go{width:56px;height:56px;border-radius:50%;display:grid;place-items:center}#go svg{width:23px;height:23px;stroke-width:2.3}#go:active svg{transform:scale(.88)}
+.min #nav{opacity:0;visibility:hidden;transform:scale(.72)}.min #mini{opacity:1;visibility:visible;transform:none}.min #go{transform:scale(.857)}
+#dock{align-items:flex-end}
+
+/* Geöffneter Leak: bewegt werden nur Lage und Deckkraft, keine Unschärfe */
+dialog{border:0;padding:0;margin:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;background:none;color:#fff;color-scheme:dark;overflow:hidden;overflow:clip;overscroll-behavior:none}dialog::backdrop{background:none}
+#dim,#fbg{position:absolute;inset:0;background:#000;touch-action:none;will-change:opacity}
+#sheet{position:absolute;inset:0;display:flex;flex-direction:column;background:#0c0c0f;overflow:hidden;overflow:clip;touch-action:none;will-change:transform}.held #sheet{border-radius:34px}
+#back{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .45s}#sheet>*:not(#back){position:relative}
+dialog .glass{-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+#fly{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;pointer-events:none;will-change:transform}#fly img{display:block;max-width:none;transform-origin:0 0;will-change:transform}
+#full{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#full:active{cursor:grabbing}
+#reel{position:absolute;inset:0;will-change:transform}#reel img{position:absolute;display:block;max-width:none;will-change:transform;pointer-events:none}
+#fclose{position:absolute;left:12px;top:calc(10px + env(safe-area-inset-top,0px));background:#2c2c30cc}#fnum{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:64px;right:64px;line-height:44px;text-align:center;font-size:15px;font-weight:600;pointer-events:none;text-shadow:0 1px 6px #000}#fclose,#fnum{transition:opacity .2s,transform .5s var(--spring)}.bare #fclose,.bare #fnum{opacity:0}
+.plain{color-scheme:inherit;color:var(--ink)}.plain #dim{background:light-dark(#0000004d,#0000008c)}
+.plain #sheet{justify-content:flex-end;background:none;border-radius:0}
+.plain .bar,.plain #slides,.plain #dots,.plain #back{display:none}
+dialog .bar{display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px}dialog .glass{--glass:#3a3a4066;--ink:#fff}dialog .bar .ic{width:44px;height:44px}
+#num{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+#slides{flex:1;min-height:0;scroll-snap-type:x mandatory}
+#slides{touch-action:pan-x}#slides>div{width:100%;height:100%;scroll-snap-align:center;scroll-snap-stop:always;display:flex;touch-action:pan-x}.keys #slides>div:focus-visible{outline-offset:-4px}
+#slides img{flex:none;margin:auto;display:block;border-radius:18px;cursor:zoom-in}
+#dots{display:flex;justify-content:center;gap:7px;height:26px;align-items:center}#dots i{width:7px;height:7px;border-radius:9px;background:#ffffff66;transition:width .4s var(--spring),background .2s}#dots .on{width:20px;background:#fff}
+.info{margin:0 10px max(10px,calc(env(safe-area-inset-bottom,0px) - 12px));padding:15px;border-radius:30px;width:min(calc(100% - 20px),620px);align-self:center}.plain #info{margin-inline:auto}
+.info h2{font-size:17.5px;line-height:1.22;font-weight:700;margin:0 0 5px}
+.info .sc{max-height:25vh;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;margin-bottom:14px;scrollbar-width:none}.info .t{color:#ffffffd1;white-space:pre-line;overflow-wrap:anywhere;margin:0;font-size:14.5px}
+.info .w{display:flex;align-items:center;gap:8px;margin:0 0 7px;font-size:13.5px;color:#ffffffd1}.info .w b{color:#fff}.info .av{width:22px;height:22px}.info .quote{margin:10px 0 0;background:#ffffff1f}.info .quote .w{margin:0;font-size:12.5px}.info .quote .o{-webkit-line-clamp:9;white-space:pre-line}
+#info{display:flex;flex-direction:column;overflow:hidden}#tell{flex:1 1 auto;min-height:0;overflow:hidden}#info>:not(#tell){flex:none}
+.again{margin-top:12px;padding-top:11px;border-top:1px solid #ffffff2b}.again .w{margin-bottom:3px}.plain .again{border-color:var(--line)}
+/* Leiste mit den Leakern */
+.cast{flex:1;gap:2px;touch-action:pan-x;padding:0 4px}.cast:empty{display:none}.cast button{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:60px;max-width:112px;padding:0 4px;color:inherit;opacity:.62;transition:opacity .25s}.cast button:first-child{margin-left:auto}.cast button:last-child{margin-right:auto}
+.cast i{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;box-shadow:0 0 0 0 #fff;transform:scale(.82);transition:transform .5s var(--spring),box-shadow .25s}.cast i .av,.info .cast .av{width:44px;height:44px}.cast span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;line-height:14px}
+.cast [aria-pressed=true]{opacity:1}.cast [aria-pressed=true] i{transform:scale(.9);box-shadow:0 0 0 2.5px #fff}.cast [aria-pressed=true] span{font-weight:650}.cast button:active i{transform:scale(.76)}
+.many:not(.plain) .bar{align-items:flex-start;gap:4px;padding-bottom:4px}.many:not(.plain) #num{display:none}@media(hover:none),(max-width:699px){.many .bar>#cast+span{display:none!important}}
+.plain .top{display:flex;align-items:flex-start;margin:-3px -8px 12px -10px}.plain .cast [aria-pressed=true] i{box-shadow:0 0 0 2.5px var(--ink)}.plain .top .ic{width:44px;height:44px;background:none}.plain .top .ic svg{width:30px;height:30px;padding:8px;border-radius:50%;background:var(--fill);stroke-width:2.8}.plain #tell .w,.plain #tell .w b{color:var(--ink)}
+.words{align-items:center;justify-content:center;padding:0 26px;overflow:auto}#slides .words p{margin:auto;display:flex;flex-direction:column;align-items:center;gap:12px;font-size:15px;font-weight:500;color:#ffffff94}.words svg{width:44px;height:44px;opacity:.7}
+.plain .info{--ink:light-dark(#000,#fff);--glass:light-dark(#fbfbfd,#1e1e22);padding:9px 18px 18px;border-radius:34px;width:min(calc(100% - 16px),520px);margin-bottom:max(8px,calc(env(safe-area-inset-bottom,0px) - 14px))}
+.grab{display:block;width:36px;height:5px;margin:0 auto 11px;border-radius:9px;background:var(--fill)}
+.hd{display:flex;align-items:center;gap:11px;margin-bottom:14px}.hd .av{width:42px;height:42px}.hd span{flex:1}.hd b{display:block;font-size:15.5px;font-weight:650;line-height:1.25}.hd small{display:block;font-size:13px;color:var(--dim)}.hd b,.hd small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plain .ic{background:var(--fill)}.plain .hd .ic{width:44px;height:44px;background:none;margin-right:-8px}.plain .hd .ic svg{width:30px;height:30px;padding:8px;border-radius:50%;background:var(--fill);stroke-width:2.8}
+.plain .sc{max-height:56vh;margin-bottom:18px;overscroll-behavior:contain}.plain h2{font-size:21px;line-height:1.22;font-weight:700;margin-bottom:9px}.plain .t{font-size:16px;line-height:1.45;color:var(--ink)}.plain .st{display:inline-block;margin-top:10px}
+.plain .quote{margin-top:14px;padding:11px 13px;border-radius:16px;background:var(--fill)}.plain .quote .w{color:var(--dim)}.plain .quote .w b{color:var(--ink)}.plain .quote .o{font-size:14.5px;margin-top:4px}
+.plain .go{background:var(--ink);color:light-dark(#fff,#000)}.plain .ic[aria-pressed=true]{color:var(--hot)}
+@media(min-width:700px){.plain #sheet{padding-bottom:max(8px,18vh)}.grab{visibility:hidden}}
+.info .a{display:flex;gap:10px}.go{flex:1;height:44px;font-size:15px;display:grid;place-items:center;border-radius:99px;background:#fff;color:#000;font-weight:650;text-decoration:none;transition:transform .5s var(--spring)}.go:active{transform:scale(.97)}
+.info .ic{width:44px;height:44px;background:#ffffff29}
+.step{display:none}@media(hover:hover) and (min-width:700px){.step{display:grid}}
+.sk{display:flex;gap:12px;padding-top:14px;overflow:hidden}.sk i{flex:none;width:100%;height:62px;border-radius:18px;background:var(--fill)}
+@media(min-width:760px){:root{--gap:28px}h1{font-size:34px}.top{padding-top:28px}.hero>button{width:250px}}
+
+@media(prefers-reduced-motion:reduce){*,::before,::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+<svg hidden width="0" height="0"><symbol id="i-new" viewBox="0 0 24 24"><path d="M13 2 4.5 13.5H11L10 22l9-12h-6.5z"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M12 3.600 4 10.300V19a1.500 1.500 0 0 0 1.500 1.500H9.500V15h5v5.500h4A1.500 1.500 0 0 0 20 19v-8.700z"/></symbol><symbol id="i-pic" viewBox="0 0 24 24"><path d="M5.500 4h4A1.500 1.500 0 0 1 11 5.500v4A1.500 1.500 0 0 1 9.500 11h-4A1.500 1.500 0 0 1 4 9.500v-4A1.500 1.500 0 0 1 5.500 4zM14.500 4h4A1.500 1.500 0 0 1 20 5.500v4a1.500 1.500 0 0 1-1.500 1.500h-4A1.500 1.500 0 0 1 13 9.500v-4A1.500 1.500 0 0 1 14.500 4zM5.500 13h4a1.500 1.500 0 0 1 1.500 1.500v4A1.500 1.500 0 0 1 9.500 20h-4A1.500 1.500 0 0 1 4 18.500v-4A1.500 1.500 0 0 1 5.500 13zM14.500 13h4a1.500 1.500 0 0 1 1.500 1.500v4a1.500 1.500 0 0 1-1.500 1.500h-4a1.500 1.500 0 0 1-1.500-1.500v-4a1.500 1.500 0 0 1 1.500-1.500z"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M6.500 3.500h11V20.500L12 16.200 6.500 20.500z"/></symbol><symbol id="i-find" viewBox="0 0 24 24"><path d="M10.800 4a6.800 6.800 0 1 0 0 13.600 6.800 6.800 0 0 0 0-13.600zM16 16l4.500 4.500"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol><symbol id="i-out" viewBox="0 0 24 24"><path d="M8 16 17 7M9.500 7H17v7.500"/></symbol><symbol id="i-prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="m3.500 16.500 6-6 4 4 7-7.500M15 7h5.500v5.500"/></symbol><symbol id="i-rt" viewBox="0 0 24 24"><path d="m3.500 9 3.500-3.500L10.500 9M7 6v9a3 3 0 0 0 3 3h3M20.500 15 17 18.500 13.500 15M17 18V9a3 3 0 0 0-3-3h-3"/></symbol></svg>
+<div id="amb" aria-hidden="true"><canvas></canvas><canvas></canvas></div><div id="rim"></div><div id="foot"></div>
+<main class="wrap">
+<header class="top"><h1 id="title">EA FC Leaks</h1><p id="state" aria-live="polite">Lade Leaks …</p></header>
+<div class="find glass" id="find" hidden><svg><use href="#i-find"/></svg><input id="q" type="search" placeholder="Spieler, Promo oder SBC" aria-label="Leaks durchsuchen" autocomplete="off" enterkeyhint="search"></div>
+<div class="row edge" id="who" role="group" aria-label="Nach Leaker filtern"></div>
+<section class="pane" id="p-start"><div id="hero"><div class="sk" aria-hidden="true"><i></i></div></div><section id="trends" hidden></section><section id="themes"></section><details id="src"><summary>Über die Quellen</summary><p>Leaks sind unbestätigt, bis EA sie veröffentlicht. Werte und PlayStyles auf den Grafiken sind oft Vorhersagen.</p><p>Melden mehrere Leaker dasselbe, steht es hier als ein Leak mit allen Beiträgen darin. Ab zwei Leakern in den letzten 48 Stunden gilt er als „Im Trend“. Leaker schreiben auch voneinander ab, das ist also kein Beweis.</p><p>Beiträge von X, abgerufen über FxTwitter. Zuletzt erreicht:</p><ul id="acc"></ul></details></section>
+<section class="pane off" id="p-neu"><div id="bar"><button class="glass" id="tag" data-tag="" hidden></button><div class="glass" id="seg"><div class="row" id="topics" role="group" aria-label="Nach Thema filtern"><i class="thumb"></i></div></div></div>
+<div id="f-neu"></div></section>
+<section class="pane off" id="p-bilder"><div id="f-bilder"></div></section>
+<section class="pane off" id="p-gemerkt"><div id="f-gemerkt"></div></section>
+<section class="pane off" id="p-suche"><div id="f-suche"></div></section>
+</main>
+<div id="dock"><nav class="glass" aria-label="Bereiche" id="nav"><i class="thumb"></i></nav><button class="glass" id="mini" aria-label="Leiste zeigen" tabindex="-1"></button><button class="glass" id="go" data-view="suche" aria-label="Suche"><svg aria-hidden="true"><use href="#i-find"/></svg></button></div>
+<dialog id="box" aria-label="Geöffneter Leak"><div id="dim"></div><div id="sheet" tabindex="-1" autofocus><canvas id="back"></canvas><div class="bar"><button class="ic glass" id="close" aria-label="Schließen"><svg><use href="#i-x"/></svg></button><span id="num"></span><div id="cast" class="cast row" role="group" aria-label="Leaker"></div><span style="display:flex;gap:8px;min-width:44px"><button class="ic step glass" id="prev" aria-label="Vorheriges Bild"><svg><use href="#i-prev"/></svg></button><button class="ic step glass" id="next" aria-label="Nächstes Bild"><svg><use href="#i-next"/></svg></button></span></div><div class="row" id="slides"></div><div id="dots" aria-hidden="true"></div><div class="info glass" id="info"></div></div><div id="fly" hidden><img alt=""></div><div id="full" hidden><div id="fbg"></div><div id="reel"></div><button class="ic" id="fclose" aria-label="Vollbild schließen"><svg><use href="#i-x"/></svg></button><span id="fnum"></span></div></dialog>
+<script>
+{
+const load=()=>fetch('posts.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}),data=load();data.catch(()=>{});
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),ico=n=>`<svg aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const fold=s=>s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const TOPICS={'Alles':null,'Neu':null,'Im Trend':null,'SBCs':/\bSBC/i,'Promos':/wildcard|\bWW\b|team [12]\b|promo|TOTY|TOTW|future stars|birthday|OTW|star performer/i,'Icons & Heroes':/icon|hero\b|heroes/i,'Evos & Objectives':/objective|\bobjs?\b|\bevo/i};
+const TABS=[['start','Start','home','EA FC Leaks'],['neu','Leaks','new','Leaks'],['bilder','Bilder','pic','Alle Bilder'],['gemerkt','Gemerkt','save','Gemerkt'],['suche','Suche','find','Suche']];
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+// Gemerkte Leaks bleiben als Text mit X-Link, auch wenn sie nach 7 Tagen aus posts.json fallen
+let keep=store.get('eafc-keep',{});
+const bare=p=>({...p,pics:[],q:p.q&&{...p.q,pics:[]}}),keepSaved=()=>{const k={};for(const id of saved){const p=leaks.find(p=>p.id===id)||keep[id];if(p)k[id]={...bare(p),all:[],ps:(p.ps||[p]).map(bare)}}keep=k;store.set('eafc-keep',k)};
+const kept=p=>({hs:[p.handle],ps:[p],all:[],...p});
+// Ein Leak bündelt alle Beiträge mit demselben Inhalt (posts.json: g = Kennung des Leaks, sonst steht der Beitrag für sich).
+// Ab zwei verschiedenen Leakern innerhalb von 48 Stunden ist er "Im Trend": Zusammenfassen und Trend sind also dasselbe Prinzip
+let leaks=[];
+// Bilder eines einzelnen Beitrags: seine eigenen, dann die des Zitats. n = Beitrag im Leak, i = Stelle darin
+const shots=(p,n=0)=>[...p.pics.map(x=>({...x,who:p.handle})),...(p.q?.pics||[]).map(x=>({...x,by:'aus dem Zitat'}))].map((x,i)=>({...x,n,i}));
+// Zum Trend wird ein Leak in dem Moment, in dem ihn ein zweiter Leaker meldet
+const heat=ps=>ps.find(p=>p.handle!==ps[0].handle)?.ts||ps[0].ts;
+const group=()=>{const m=new Map;for(const p of posts)for(const k of p.g.length?p.g:[p.id])m.has(k)?m.get(k).push(p):m.set(k,[p]);
+ leaks=[...m].map(([id,v])=>{const ids=new Set(v.map(p=>p.id)),ps=v.reverse().map(p=>p.q&&ids.has(p.q.id)?{...p,q:null}:p),lead=ps.find(p=>p.id===id&&p.pics.length)||ps.find(p=>p.pics.length&&p.g.length<2)||ps.find(p=>p.id===id)||ps[0],all=[lead,...ps.filter(p=>p!==lead)],hs=[...new Set(all.map(p=>p.handle))];
+  return{...lead,id,ps:all,hs,ts:ps[0].ts,last:ps[ps.length-1].ts,k:[...new Set(all.flatMap(p=>p.k))],rt:[...new Set(all.flatMap(p=>p.rt))].filter(h=>!hs.includes(h)),hot:heat(ps),all:all.flatMap(shots)}}).sort((a,b)=>b.ts-a.ts);
+ saved=new Set([...saved].map(id=>leaks.some(l=>l.id===id)?id:leaks.find(l=>l.ps.some(p=>p.id===id))?.id||id))};
+const trend=l=>l.hs.length>1&&l.last>Date.now()-1728e5;
+let posts=[],accs=[],checked=0,view='start',topic='Alles',who='',cols=0,saved=new Set(store.get('eafc-saved',[])),pos={};
+// "Neu" heißt: auf diesem Gerät noch nicht gesehen. Gesehen ist ein Leak, wenn er kurz in einer Liste sichtbar war oder geöffnet wurde.
+// neu bleibt innerhalb einer Ansicht stabil, damit beim Lesen nichts verschwindet, und wird beim Ansichtswechsel neu gezählt
+let neu=new Set,known=new Set;
+const unseen=()=>leaks.filter(l=>!known.has(l.id)&&!l.ps.some(p=>known.has(p.id))),recount=()=>{neu=new Set(unseen().map(p=>p.id));if(topic==='Neu'&&!neu.size)topic='Alles'};
+const mark=o=>{const k=store.get('eafc-known',null),last=store.get('eafc-visit',{}).at||0;known=new Set(k||leaks.filter(p=>!last||p.ts<=last).map(p=>p.id));if(!k)store.set('eafc-known',[...known]);
+ neu=new Set(unseen().map(p=>p.id));if(o?.neu&&o.checked!==checked&&Date.now()-o.at<18e5)for(const id of o.neu)neu.add(id);if(topic==='Neu'&&!neu.size)topic='Alles'};
+const badge=()=>{const n=unseen().length,b=$('new');b.hidden=!n;b.textContent=n>99?'99+':n;const e=$('topics').querySelector('em');if(e){e.textContent=n;e.hidden=!n}};
+const see=ids=>{const n=known.size;for(const id of ids)known.add(id);if(known.size===n)return;store.set('eafc-known',[...known].slice(-900));badge()};
+const eye=new IntersectionObserver(es=>{for(const e of es){const a=e.target;clearTimeout(a.wait);if(!e.isIntersecting)continue;const look=()=>{if(!a.isConnected)return;if(document.hidden||cur){a.wait=setTimeout(look,700);return}eye.unobserve(a);see([a.dataset.id])};a.wait=setTimeout(look,700)}},{threshold:.6,rootMargin:'-60px 0px -70px'});
+const fresh=p=>neu.has(p.id);
+const time=t=>new Date(t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+const dayKey=t=>new Date(t).toDateString();
+const day=t=>{const y=new Date;y.setDate(y.getDate()-1);return dayKey(t)===dayKey(Date.now())?'Heute':dayKey(t)===y.toDateString()?'Gestern':new Date(t).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})};
+const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'gerade eben':m<60?`vor ${m} Min.`:dayKey(t)===dayKey(Date.now())?`vor ${Math.max(1,Math.round(m/60))} Std.`:day(t)==='Gestern'?'gestern, '+time(t):new Date(t).toLocaleDateString('de-DE',{day:'numeric',month:'short'})+', '+time(t)};
+// Erste Zeile wird Überschrift: Sirenen vorn weg, Schmuckschrift lesbar machen
+const split=t=>{const L=t.replace(/[\u{1D400}-\u{1D7FF}]/gu,c=>c.normalize('NFKC')).split('\n').map(s=>s.trim()).filter(s=>s&&!/^(#\w+\s*)+$/.test(s));const h=(L.shift()||'').replace(/^(?:[🚨💣🤯🔥❗‼]|\uFE0F|\s)+/u,'').replace(/\s*#(FC27|FC26|EAFC)\b/gi,'');return[h||'Beitrag ansehen',L.join('\n')]};
+const when=(t,s)=>`<time data-t="${+t}"${s?' data-s':''}>${esc(s?short(t):ago(t))}</time>`;
+const url=p=>/^https:\/\/x\.com\//.test(p.url)?p.url:'https://x.com/';
+let faces={};
+const av=h=>{const a=faces[h];return a?`<img class="av" src="${esc(a)}" alt="">`:''};
+const save=p=>`<button class="ic" data-save="${p.id}" aria-pressed="${saved.has(p.id)}" aria-label="Merken">${ico('save')}</button>`;
+const ratio=p=>{const d=p.pics[0];return d.w?`${+d.w}/${Math.min(+d.h,d.w*1.3)}`:'1'};
+const head=p=>p.t||split(p.text)[0],hay=l=>l.hay??=l.ps.flatMap(p=>[p.t,p.text,p.q?.text,p.q?.name,p.name,p.handle,...(p.rt||[]),...(p.k||[])]).join(' '),orig=p=>{const[h,b]=split(p.text);return p.t?h+(b?'\n'+b:''):b},ST={off:'Offiziell laut Leaker',pred:'Werte geschätzt'};
+const plain=t=>{const[h,b]=split(t);return h+(b?'\n'+b:'')};
+// Zitierter Beitrag als eigener Kasten
+const quote=q=>q?`<div class="quote"><div class="w">${av(q.handle)}<span><b>${esc(q.name)}</b> · ${esc(ago(q.ts))}</span></div>${q.text?`<p class="o">${esc(plain(q.text))}</p>`:''}</div>`:'';
+// Wer meldet: ein Leaker mit Namen, mehrere als Stapel
+const stack=l=>`<span class="stack">${l.hs.slice(0,3).map(av).join('')}</span>`,by=l=>l.hs.length>1?`${l.hs.length} Leaker`:l.name,face=l=>l.hs.length>1?stack(l):av(l.handle);
+// In der Liste steht der Tag schon darüber, dort reicht die Uhrzeit
+const short=t=>dayKey(t)===dayKey(Date.now())?ago(t):time(t);
+const names=a=>a[0]+(a.length>1?` +${a.length-1}`:'');
+const card=p=>{const h=head(p),r=orig(p),x=p.all;return `<article data-id="${p.id}">${x.length?`<div class="th"><img src="${esc(x[0].m)}" alt="" loading="lazy" decoding="async">${(n=>n>1?`<span class="cnt">${n}</span>`:'')(x.filter(y=>p.ps[y.n].handle===p.ps[x[0].n].handle).length)}</div>`:''}<div class="txt">${trend(p)?`<div class="rt up">${ico('up')}<span>Im Trend</span></div>`:p.rt?.length?`<div class="rt">${ico('rt')}<span>Repost: ${esc(names(p.rt))}</span></div>`:''}<h3>${fresh(p)?'<em class="new">Neu</em> ':''}${esc(h)}</h3>${r&&!p.q?`<p class="o">${esc(r.replace(/\n+/g,' '))}</p>`:''}${ST[p.st]||p.video?`<span class="st">${[ST[p.st],p.video&&'Mit Video auf X'].filter(Boolean).join(' · ')}</span>`:''}${quote(p.q)}<footer class="f">${face(p)}<b>${esc(by(p))}</b><span>${when(p.ts,1)}</span>${save(p)}<a class="ic" href="${esc(url(p))}" target="_blank" rel="noopener" aria-label="Auf X öffnen">${ico('out')}</a></footer></div><button class="hit" data-open="${p.id}" data-i="0" aria-label="${esc(h)} öffnen"></button></article>`};
+const ncol=()=>innerWidth<640?1:innerWidth<1000?2:3;
+// Liste füllen: das Sichtbare sofort, der Rest in kleinen Portionen, damit nichts stockt
+const pour=(el,ps,{all,tail=''}={})=>{cancelAnimationFrame(el.job);clearTimeout(el.wait);el.innerHTML='';cols=ncol();let i=0,k0='',box,c=0;
+ const run=n=>{const from=i,put=[];for(;i<ps.length&&i<from+n;i++){const k=day(ps[i].ts);if(k!==k0){el.insertAdjacentHTML('beforeend',`<h2 class="day">${esc(k)}</h2><div class="cols">${'<div></div>'.repeat(cols)}</div>`);box=el.lastElementChild;k0=k;c=0}const d=box.children[c++%cols];d.insertAdjacentHTML('beforeend',card(ps[i]));put.push(d.lastElementChild)}
+  for(const a of put)if(a.querySelector('.new'))eye.observe(a);if(el.parentElement.classList.contains('off'))put.at(-1)?.getBoundingClientRect();if(i>=ps.length&&tail)el.insertAdjacentHTML('beforeend',tail)},
+ more=()=>{run(6);if(i<ps.length)el.job=requestAnimationFrame(more)};run(all?1e9:9*cols);if(i<ps.length)el.wait=setTimeout(more,60)};
+const nn=(ps,pre='')=>{const n=ps.filter(fresh).length;return n?`${pre}<span class="nn">${n} neu</span>`:''};
+const trends=()=>leaks.filter(trend).sort((a,b)=>b.hot-a.hot);
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+const empty=(a,b)=>`<p class="empty"><b>${a}</b>${b}</p>`;
+$('nav').insertAdjacentHTML('beforeend',TABS.slice(0,4).map(([k,l,i])=>`<button data-view="${k}">${ico(i)}<span>${l}</span>${k==='neu'?'<em id="new" aria-label="ungesehene Leaks" hidden></em>':''}</button>`).join(''));
+$('topics').insertAdjacentHTML('beforeend',Object.keys(TOPICS).map(t=>`<button data-topic="${esc(t)}">${esc(t)}</button>`).join(''));
+// Glaskapsel hinter der Auswahl: vordere Kante eilt voraus, hintere zieht nach, dadurch dehnt sie sich wie ein Tropfen
+const swing=(x,to,K,C)=>{const o=[x];let v=0;for(let i=0;i<70;i++){for(let j=0;j<4;j++){v+=(-K*(x-to)-C*v)/240;x+=v/240}if(Math.abs(x-to)<.3&&Math.abs(v)<6)break;o.push(x)}o.push(to);return o};
+const drop=(el,l,w)=>{const o=el.lens,to=`translateX(${l}px)`;if(o&&o.l===l&&o.w===w||!w)return;let a=null;if(o&&!calm.matches){const m=new DOMMatrix(getComputedStyle(el).transform);a=[m.e,m.e+m.a*o.w]}
+ el.lens={l,w};el.run?.cancel();el.style.width=w+'px';el.style.transform=to;if(!a)return;const right=l>a[0],q=swing(a[0],l,right?210:430,right?25:33),z=swing(a[1],l+w,right?430:210,right?33:25),n=Math.max(q.length,z.length);
+ el.run=el.animate(Array.from({length:n},(_,i)=>{const x=q[Math.min(i,q.length-1)],y=z[Math.min(i,z.length-1)];return{transform:`translateX(${x}px) scaleX(${Math.max(.1,(y-x)/w)})`}}),(n-1)*1000/60)};
+const glide=()=>{const n=TABS.findIndex(t=>t[0]===view),l=$('nav').firstElementChild,w=($('nav').clientWidth-8)/4;l.style.opacity=n>3?0:'';if(n<4)drop(l,n*w,w);
+ const on=$('topics').querySelector('[aria-pressed=true]');if(view==='neu'&&on?.offsetWidth){drop($('topics').firstElementChild,on.offsetLeft,on.offsetWidth);const s=$('topics');s.scrollTo({left:on.offsetLeft-(s.clientWidth-on.offsetWidth)/2,behavior:calm.matches?'auto':'smooth'})}};
+// Kleinarbeit auf freie Momente verteilen, höchstens wenige Millisekunden je Bild
+const jobs=[];let busyJobs=false;const later=f=>{jobs.push(f);if(busyJobs)return;busyJobs=true;const t=()=>{const s=performance.now();while(jobs.length&&performance.now()-s<4)jobs.shift()();jobs.length?requestAnimationFrame(t):busyJobs=false};requestAnimationFrame(t)};
+// Weiche Farbfläche aus einem Bild: einmal klein gerechnet und hochgezogen, statt bei jedem Bild neu weichgezeichnet
+const softs=new Map,soft=(c,img,{dark=0,flip=0}={})=>{const key=img.src+dark+flip,had=softs.get(key);c.width=c.height=160;if(had){c.getContext('2d').drawImage(had,0,0);c.classList.add('on');return}const step=(from,w,h,f)=>{const k=document.createElement('canvas');k.width=w;k.height=h;const x=k.getContext('2d');x.imageSmoothingQuality='high';f?f(x):x.drawImage(from,0,0,w,h);return k};
+ const W=img.naturalWidth,H=img.naturalHeight,cut=flip?H*.35:H,a=step(0,64,64,x=>{if(flip){x.translate(0,64);x.scale(1,-1)}x.drawImage(img,0,H-cut,W,cut,0,0,64,64)}),b=step(0,6,6,x=>{x.drawImage(a,0,0,6,6);x.globalCompositeOperation='saturation';x.globalAlpha=.3;x.fillStyle='#f00';x.fillRect(0,0,9,9);x.globalCompositeOperation='source-over';x.globalAlpha=dark;x.fillStyle='#000';x.fillRect(0,0,9,9)}),d=step(step(b,24,24),64,64);
+ const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(d,0,0,160,160);const k=document.createElement('canvas');k.width=k.height=160;k.getContext('2d').drawImage(c,0,0);softs.set(key,k);if(softs.size>60)softs.delete(softs.keys().next().value);c.classList.add('on')};
+let mood='';const ambient=f=>{if(!f||f===mood)return;mood=f;const m=new Image;m.onload=()=>{if(mood!==f)return;const[a,b]=$('amb').children,nx=a.classList.contains('on')?b:a,old=nx===a?b:a;later(()=>{soft(nx,m);old.classList.remove('on')})};m.src=f};
+// Jede Ansicht merkt sich, wofür sie gebaut wurde (sig), und wird nur neu gebaut, wenn sich daran etwas geändert hat
+const sig={};let ver=0;const same=(k,...v)=>{const n=v.join('|');if(sig[k]===n)return true;sig[k]=n;return false};
+const ids=s=>[...s].join(),today=()=>dayKey(Date.now()),mineOf=()=>leaks.filter(l=>!who||l.hs.includes(who)||l.rt.includes(who));
+const ticks=el=>{for(const t of el.querySelectorAll('time')){const x=(t.dataset.s===undefined?ago:short)(+t.dataset.t);if(t.textContent!==x)t.textContent=x}};
+const stale=el=>{for(const a of el.querySelectorAll('[data-id],.tr [data-open]'))if(!neu.has(a.dataset.id||a.dataset.open))a.querySelector('.new')?.remove()};
+const heroCard=(p,i)=>{const x=p.all[0];return`<button data-open="${p.id}" data-i="0" style="background:${tone(p)}">${x?`<span class="mir"><canvas></canvas></span><img class="pic" src="${esc(x.s)}" data-m="${esc(x.m)}" alt="" decoding="async"${i>1?' loading="lazy"':''}>`:`<span class="pic say"><span>${esc(plain(p.text))}</span></span>`}<span class="tag">Neu</span><div><h2>${esc(head(p))}</h2><p>${face(p)}<span>${esc(by(p))} · ${when(p.ts)}</span></p></div></button>`};
+const tone=p=>/^#[0-9a-f]{6}$/.test(p.tone)?p.tone:'#2a2a2e';
+const drawHero=()=>{if(same('hero',ver,today(),ids(neu)))return;const hero=leaks.filter(fresh).slice(0,12),hx=$('hero').querySelector('.hero')?.scrollLeft||0;
+ $('hero').innerHTML=!hero.length?`<div class="hdr"><h2>Neue Leaks</h2></div><button class="none" data-topic="Alles"><span><b>Keine neuen Leaks</b><small>Du hast alles gesehen.</small></span><span class="more">Zu den Leaks${ico('next')}</span></button>`:`<div class="hdr"><h2>Neue Leaks <span class="pill">${neu.size}</span></h2><button class="more" data-topic="Neu">Alle ansehen${ico('next')}</button></div><div class="row edge hero" tabindex="0" aria-label="Neue Leaks">${hero.map(heroCard).join('')}</div>`;
+ for(const m of $('hero').querySelectorAll('img.pic')){const f=()=>{const k=new Image;k.src=m.dataset.m;k.decode().then(()=>later(()=>m.isConnected&&soft(m.previousElementSibling.firstChild,k,{dark:.5,flip:1})),()=>{})};m.complete&&m.naturalWidth?f():m.onload=f}
+ const row=$('hero').querySelector('.hero');if(row){row.scrollLeft=hx;let at=-1;row.onscroll=()=>{const i=Math.round(row.scrollLeft/((row.firstElementChild?.offsetWidth||1)+10));if(i!==at){at=i;tint()}}}};
+// Hintergrundfarbe folgt der vordersten Karte
+const tint=()=>{const row=view==='start'&&$('hero').querySelector('.hero'),b=row&&row.children[Math.min(row.children.length-1,Math.round(row.scrollLeft/((row.firstElementChild?.offsetWidth||1)+10)))],p=b?leaks.find(l=>l.id===b.dataset.open):mineOf().find(p=>p.pics.length);ambient(p?.all[0]?.m)};
+const counts=ps=>`${ps.length===1?'1 Leak':ps.length+' Leaks'}${nn(ps,' · ')}`,themed=t=>leaks.filter(p=>TOPICS[t].test(hay(p)));
+const drawStart=()=>{drawHero();
+ if(!same('start',ver,today())){const tr=trends();$('trends').hidden=!tr.length;
+  $('trends').innerHTML=tr.length?`<div class="hdr"><h2>Im Trend <small>von mehreren Leakern</small></h2><button class="more" data-topic="Im Trend">Alle ${tr.length}${ico('next')}</button></div><div class="row edge tr">${tr.slice(0,12).map(o=>`<button data-open="${o.id}" data-i="0">${o.all[0]?`<img src="${esc(o.all[0].m)}" alt="" loading="lazy" decoding="async">`:`<span class="no">${ico('new')}</span>`}<span class="t"><span><b>${esc(head(o))}</b><small>${fresh(o)?'<em class="new">Neu</em> ':''}${o.hs.length} Leaker · ${when(o.hot)}</small></span>${stack(o)}</span></button>`).join('')}</div>`:'';
+  const used=new Set;$('themes').innerHTML=`<div class="hdr"><h2>Themen</h2><button class="more" data-topic="Alles">Alle ${leaks.length} Leaks${ico('next')}</button></div><div class="tms">${Object.keys(TOPICS).filter(t=>TOPICS[t]).map(t=>{const ps=themed(t),x=ps.find(p=>p.pics.length&&!used.has(p.id)&&!p.k.some(k=>used.has(k)))||ps.find(p=>p.pics.length);if(x)[x.id,...x.k].forEach(k=>used.add(k));return`<button class="tm" data-topic="${esc(t)}"><span><b>${esc(t)}</b><small></small></span>${x?`<img src="${esc(x.all[0].m)}" alt="" loading="lazy" decoding="async">`:''}</button>`}).join('')}</div>`;
+  $('acc').innerHTML=[...accs].sort((a,b)=>b.okAt-a.okAt).map(a=>`<li>${av(a.handle)||'<i class="av"></i>'}<span>@${esc(a.handle)}</span>${a.okAt?`${esc(day(a.okAt))}, ${esc(time(a.okAt))}`:'noch nicht erreicht'}</li>`).join('')}
+ for(const b of $('themes').querySelectorAll('.tm')){const h=counts(themed(b.dataset.topic)),e=b.querySelector('small');if(e.innerHTML!==h)e.innerHTML=h}stale($('trends'))};
+const make=(v,all)=>{const el=$('f-'+v),mine=mineOf();
+ if(v==='start')return drawStart();
+ if(v==='neu'){if(same(v,ver,today(),topic,who,ncol(),topic==='Neu'?ids(neu):''))return stale(el);const r=TOPICS[topic],only=topic==='Neu',ps=topic==='Im Trend'?trends().filter(l=>mine.includes(l)).map(l=>({...l,ts:l.hot})):mine.filter(p=>only?fresh(p):!r||r.test(hay(p)));
+  ps.length?pour(el,ps,{all,tail:only?'<button class="all" data-read>Alle als gesehen markieren</button>':''}):pour(el,[],{tail:empty('Nichts gefunden','Zu diesem Thema hat dieser Leaker gerade nichts gepostet.')})}
+ else if(v==='bilder'){if(same(v,ver,who))return;const once=new Set,ts=mine.flatMap(p=>p.all.map((x,i)=>!x.who||who&&x.who!==who||once.has(x.f)?'':once.add(x.f)&&`<button class="tile" data-open="${p.id}" data-i="${i}" aria-label="${esc(head(p))}"><img src="${esc(x.s)}" alt="" loading="lazy" decoding="async"></button>`)).filter(Boolean);el.innerHTML=ts.length?`<div class="grid">${ts.join('')}</div>`:empty('Keine Bilder','Von diesem Leaker gibt es gerade keine Bilder.')}
+ else if(v==='gemerkt'){if(same(v,ver,today(),ids(saved),ncol()))return stale(el);const ps=[...leaks.filter(p=>saved.has(p.id)),...Object.values(keep).filter(p=>saved.has(p.id)&&!leaks.some(x=>x.id===p.id)).map(kept)].sort((a,b)=>b.ts-a.ts);pour(el,ps,{all,tail:ps.length?'':empty('Noch nichts gemerkt','Tippe bei einem Leak auf das Lesezeichen, dann findest du ihn hier wieder.')})}
+ else{const q=fold($('q').value.trim());if(same(v,ver,today(),q,ncol()))return stale(el);const ps=q?leaks.filter(p=>fold(hay(p)).includes(q)):leaks;pour(el,ps,{all,tail:ps.length?'':empty('Kein Treffer','Prüfe die Schreibweise. Namen, die nur auf einem Bild stehen, findet die Suche nicht.')})}};
+const drawWho=()=>{const w=$('who'),start=view==='start';w.hidden=!(start||view==='bilder');
+ if(!same('who',ver))w.innerHTML=`<button data-who=""><i>${ico('new')}</i><span>Alle</span></button>`+accs.filter(a=>leaks.some(l=>l.hs.includes(a.handle)||l.rt.includes(a.handle))).map(a=>`<button data-who="${esc(a.handle)}"><i>${a.avatar?`<img src="${esc(a.avatar)}" alt="">`:''}</i><span>${esc(a.handle)}</span></button>`).join('');
+ const hot=new Set(leaks.filter(fresh).flatMap(l=>l.hs));for(const b of w.children){const h=b.dataset.who;b.setAttribute('aria-pressed',who===h&&!start);b.classList.toggle('fresh',hot.has(h));if(!h)b.hidden=start}};
+const state=()=>{const home=view==='neu',start=view==='start',t=home&&who?`von ${accs.find(a=>a.handle===who)?.name||who}`:home||start?`Stand: ${day(checked)}, ${time(checked)} Uhr${Date.now()-checked>144e5?' · Update verspätet':''}`:view==='bilder'?'Antippen zum Öffnen':view==='gemerkt'?'Auf diesem Gerät gespeichert':'Alle Leaks der letzten 7 Tage';if($('state').textContent!==t)$('state').textContent=t};
+function draw(all){
+ const tab=TABS.find(t=>t[0]===view);$('title').textContent=tab[3];$('find').hidden=view!=='suche';state();
+ if(!same('tag',who)){$('tag').hidden=!who;$('tag').innerHTML=`${av(who)||esc(who)}${ico('x')}`;$('tag').setAttribute('aria-label',`Filter ${who} entfernen`)}
+ if(!same('mini',view)){$('mini').innerHTML=ico(tab[2]);$('mini').dataset.view=view}
+ for(const b of document.querySelectorAll('#dock [data-view]'))b.dataset.view===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
+ for(const b of $('topics').querySelectorAll('button')){const t=b.dataset.topic;b.setAttribute('aria-pressed',t===topic);if(t==='Neu'){b.hidden=!neu.size;if(!b.firstElementChild)b.innerHTML='Neu <em></em>'}if(t==='Im Trend')b.hidden=topic!==t&&!leaks.some(trend)}badge();
+ document.body.classList.remove('min');drawWho();make(view,all);
+ for(const[v]of TABS)$('p-'+v).classList.toggle('off',v!==view);
+ ticks($('p-'+view));glide();tint()}
+// Übrige Ansichten in Ruhe vorbereiten, dann ist der erste Tabwechsel sofort da
+const ahead=()=>{for(const l of leaks.slice(0,8))if(l.all[0])new Image().src=l.all[0].m;for(const[i,v]of['neu','suche','bilder'].entries())setTimeout(()=>{if(v!==view&&!cur)later(()=>make(v))},700+i*400)};
+let cur=null,src=null,F=null,busy=false,ani=null,flight=null,dy=0,idx=-1;
+const box=$('box'),sheet=$('sheet'),dim=$('dim'),sl=$('slides'),flyer=$('fly'),full=$('full'),reel=$('reel'),fbg=$('fbg');
+const mix=(a,b,p)=>a+(b-a)*p,clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),put=(parts,x)=>{for(const[e,f]of parts)Object.assign(e.style,f(x))};
+// Feder mit Anfangstempo: Der Verlauf wird vorab berechnet und läuft dann ohne JavaScript, deshalb ruckelt nichts.
+// Bis zum ersten Bild gilt die Startlage, sonst blitzt in Safari kurz das Ziel auf. stop() hält an und liefert den Stand, damit der Finger eine laufende Bewegung übernehmen kann
+const settle=(from,to,v,parts,done,{e=.4,cut=0}={})=>{if(calm.matches){put(parts,to);done?.();return null}put(parts,from);
+ const xs=[from],K=330,C=33,side=Math.sign(to-from),end=Math.abs(to-from)*.015;let x=from,s=v*1000;
+ for(let i=0;i<90;i++){for(let j=0;j<4;j++){s+=(-K*(x-to)-C*s)/240;x+=s/240}if(cut?(to-x)*side<=end:Math.abs(x-to)<e&&Math.abs(s)<e*25)break;xs.push(x)}
+ xs.push(to);const T=1000/60,as=parts.map(([el,f])=>el.animate(xs.map(f),{duration:(xs.length-1)*T,fill:'both'}));let over=false;
+ const fin=()=>{if(over)return;over=true;put(parts,to);as.forEach(a=>a.cancel());done?.()};as[0].onfinish=fin;
+ return{stop(){const q=(+as[0].currentTime||0)/T,i=Math.floor(q),x=i>=xs.length-1?to:mix(xs[i],xs[i+1],q-i);over=true;put(parts,x);as.forEach(a=>a.cancel());return x},finish:fin}};
+const speed=h=>{const b=h[h.length-1],a=h.find(s=>b&&b[0]-s[0]<90)||b;return b&&performance.now()-b[0]<70&&b[0]>a[0]?[(b[1]-a[1])/(b[0]-a[0]),(b[2]-a[2])/(b[0]-a[0])]:[0,0]};
+
+const at=()=>Math.round(sl.scrollLeft/(sl.clientWidth||1)),shot=i=>sl.children[i]?.firstElementChild,step=d=>sl.scrollTo({left:(at()+d)*sl.clientWidth,behavior:'smooth'});
+const isPlain=()=>box.classList.contains('plain');
+// Mehrere Leaker: oben eine Leiste mit Profilbildern. Gezeigt wird immer nur, was der gewählte Leaker gepostet hat, aufgebaut wie ein einzelner Beitrag
+const multi=()=>cur.hs.length>1,mine=()=>cur.ps.filter(p=>p.handle===cur.h);
+const cast=()=>cur.hs.map(h=>`<button data-pick="${esc(h)}" aria-pressed="${h===cur.h}" aria-label="Beitrag von ${esc(h)} zeigen"><i>${av(h)||ico('new')}</i><span>@${esc(h)}</span></button>`).join('');
+const shutter=()=>`<button class="ic" data-shut aria-label="Schließen">${ico('x')}</button>`;
+const tell=()=>{const[o,...more]=mine(),flat=!cur.all.length,early=multi()&&cur.ps.every(p=>p.ts>=o.ts),note=[ST[o.st],o.video&&'Mit Video auf X'].filter(Boolean).join(' · ');
+ $('tell').innerHTML=(flat&&!multi()?'':`<p class="w">${av(o.handle)}<span><b>${esc(o.name)}</b> · ${esc(ago(o.ts))}${early?' · zuerst':''}</span></p>`)+`<h2>${esc(head(o))}</h2><div class="sc"><p class="t">${esc(o.text)}</p>${note&&flat?`<span class="st">${note}</span>`:''}${quote(o.q)}${more.map(p=>`<div class="again"><p class="w"><span>Weiterer Beitrag · ${esc(ago(p.ts))}</span></p><p class="t">${esc(p.text)}</p>${quote(p.q)}</div>`).join('')}</div>`;$('info').querySelector('.go').href=url(o)};
+const info=()=>{const c=cur,flat=!c.all.length,m=multi();box.classList.toggle('many',m);$('cast').innerHTML=m&&!flat?cast():'';
+ $('info').innerHTML=(flat?`<i class="grab"></i>${m?`<div class="top"><div class="cast row">${cast()}</div>${shutter()}</div>`:`<div class="hd">${av(c.handle)}<span><b>${esc(c.name)}</b><small>@${esc(c.handle)} · ${esc(new Date(c.ts).toLocaleDateString('de-DE',{day:'numeric',month:'long'}))}, ${esc(time(c.ts))}</small></span>${shutter()}</div>`}`:'')+`<div id="tell"></div><div class="a"><a class="go" target="_blank" rel="noopener">Auf X öffnen</a>${save(c)}</div>`;tell()};
+const label=i=>{const n=cur.pics.length;return[n>1&&`${i+1} von ${n}`,multi()&&mine()[0].name,cur.pics[i]?.by].filter(Boolean).join(' · ')};
+const sharp=(m,x)=>{if(!m||m.dataset.f)return;m.dataset.f=1;const n=new Image;n.src=x.f;n.decode().then(()=>{if(m.isConnected)m.src=x.f},()=>{delete m.dataset.f})},near=(i,f)=>{for(const j of[i,i+1,i-1])if(cur?.pics[j])sharp(f(j),cur.pics[j])};
+const count=()=>{const n=cur.pics.length,i=at();if(i===idx)return;idx=i;if(!flight&&!busy)near(i,shot);[...$('dots').children].forEach((d,j)=>d.classList.toggle('on',j===i));$('num').textContent=label(i);if(n&&cur.ps[cur.pics[i]?.n])$('info').querySelector('.go').href=url(cur.ps[cur.pics[i].n]);$('prev').style.visibility=i>0?'':'hidden';$('next').style.visibility=i<n-1?'':'hidden'};
+const find=id=>{const p=leaks.find(p=>p.id===id)||keep[id]&&kept(keep[id]);return p&&{...p}};
+const fit=()=>{const W=sl.clientWidth-(innerWidth>700?120:20),H=sl.clientHeight;cur?.pics.forEach((x,i)=>{const w=+x.w||1000,h=+x.h||1200,k=Math.min(W/w,H/h),m=shot(i);if(m){m.style.width=w*k+'px';m.style.height=h*k+'px'}})};
+const seen=e=>{const r=e?.getBoundingClientRect();return r&&r.width&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth?e:null};
+const low=()=>isPlain()?sheet.offsetHeight-$('info').offsetTop+30:innerHeight;
+const pull=()=>{const h=low(),k=isPlain()?0:.1;return[[sheet,y=>({transform:`translate3d(0,${y}px,0) scale(${1-clamp(y/h,0,1)*k})`})],[dim,y=>({opacity:1-clamp(y/h,0,1)})]]};
+
+// Bild fliegt aus der Liste in den geöffneten Leak und wieder zurück
+const fly=(img,pic,out,v,done)=>{const b=img.getBoundingClientRect(),r=pic.getBoundingClientRect(),[ox,oy]=getComputedStyle(pic).objectPosition.split(' ').map(x=>parseFloat(x)/100),s=Math.max(r.width/b.width,r.height/b.height),w=r.width/s,h=r.height/s,l=(b.width-w)*ox,t=(b.height-h)*oy,
+ A={x:b.left,y:b.top,s:1},C={x:r.left-l*s,y:r.top-t*s,s},rad=parseFloat(getComputedStyle(pic.closest('.th,button')).borderRadius)||0,im=flyer.firstChild;
+ im.style.background=`url(${pic.src}) center/100% 100%`;im.src=img.src;for(const e of[flyer,im]){e.style.width=b.width+'px';e.style.height=b.height+'px'}flyer.hidden=false;img.style.visibility='hidden';
+ const at=p=>{const X=mix(b.left,r.left,p),Y=mix(b.top,r.top,p),sx=mix(b.width,r.width,p)/b.width,sy=mix(b.height,r.height,p)/b.height;return{X,Y,sx,sy}},
+ frame=p=>{const{X,Y,sx,sy}=at(p);return{transform:`translate3d(${X}px,${Y}px,0) scale(${sx},${sy})`}},
+ inner=p=>{const{X,Y,sx,sy}=at(p),z=mix(1,s,p);return{transform:`translate3d(${(mix(A.x,C.x,p)-X)/sx}px,${(mix(A.y,C.y,p)-Y)/sy}px,0) scale(${z/sx},${z/sy})`}},
+ round=p=>{const{sx,sy}=at(p),q=Math.max(0,mix(18,rad,p));return{borderRadius:`${q/sx}px/${q/sy}px`}};
+ return settle(out?0:1,out?1:0,out?clamp(v/((C.y-A.y)||1),-.004,.012):0,[[flyer,frame],[im,inner],[flyer,round]],()=>{flight=null;done()},{e:.002,cut:out})};
+const fade=(e,a,b,ms)=>{if(calm.matches){e.style.opacity=b;return}e.style.opacity=a;const n=e.animate({opacity:[a,b]},{duration:ms,easing:'ease-out',fill:'both'});n.onfinish=()=>{e.style.opacity=b;n.cancel()}};
+
+// Bilder des ausgewählten Beitrags einsetzen; ohne Bild steht dort nur ein Hinweis
+const fill=i=>{const p=cur,n=p.pics.length,o=mine()[0];$('dots').innerHTML=n>1?p.pics.map(()=>'<i></i>').join(''):'';
+ sl.innerHTML=n?p.pics.map((x,j)=>`<div role="button" tabindex="0" aria-label="Bild im Vollbild ansehen"><img src="${esc(x.s)}"${j===i?'':' loading="lazy"'} draggable="false" alt="Leak-Grafik von ${esc(o.name)}"></div>`).join(''):`<div class="words"><p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h10a3 3 0 0 1 3 3v10M19.5 19.6A3 3 0 0 1 18 20H6a3 3 0 0 1-3-3V7a3 3 0 0 1 1.4-2.5M3.5 16.500l4.500-4.500 7.500 7.500M3 3l18 18"/><circle cx="15.500" cy="9" r="1.400"/></svg>Kein Bild vorhanden</p></div>`;
+ $('back').classList.remove('on');sheet.style.background=p.all.length?tone(n?o:{}):'';if(n){const f=p.pics[0].m,m=new Image;m.onload=()=>setTimeout(()=>cur===p&&later(()=>cur===p&&p.pics[0]?.m===f&&soft($('back'),m,{dark:.56})),180);m.src=f}};
+// Anderen Leaker wählen: Bild und Text gleiten aus seiner Richtung herein, die Karte wächst oder schrumpft weich mit
+const pick=h=>{if(!cur||busy||F||h===cur.h||!cur.hs.includes(h))return;flight?.finish();if(src)src.style.opacity='';const d=cur.hs.indexOf(h)>cur.hs.indexOf(cur.h)?1:-1,el=$('info');el.grow?.cancel();const was=el.offsetHeight;
+ cur.h=h;cur.pics=cur.all.filter(x=>cur.ps[x.n].handle===h);
+ for(const b of sheet.querySelectorAll('[data-pick]')){const on=b.dataset.pick===h;b.setAttribute('aria-pressed',on);if(on){const c=b.parentElement;c.scrollTo({left:b.offsetLeft-(c.clientWidth-b.offsetWidth)/2,behavior:calm.matches?'auto':'smooth'})}}
+ tell();if(!isPlain()){fill(0);fit();sl.scrollLeft=0;idx=-1;count();if(cur.pics.length)near(0,shot)}
+ if(calm.matches)return;const now=el.offsetHeight,slide=(e,x)=>{e.getAnimations().forEach(a=>a.cancel());e.animate({opacity:[0,1],transform:[`translate3d(${d*x}px,0,0)`,'none']},{duration:420,easing:SPRING})};
+ if(was!==now)el.grow=el.animate({height:[was+'px',now+'px']},{duration:420,easing:'cubic-bezier(.32,.72,0,1)'});slide($('tell'),16);if(!isPlain())slide(sl,28)};
+
+function open(id,i,el){const p=find(id);if(!p||cur)return;const x0=p.all[i];p.h=p.ps[x0?.n||0].handle;p.pics=p.all.filter(x=>p.ps[x.n].handle===p.h);p.from=x0?.f;i=Math.max(0,p.pics.indexOf(x0));cur=p;see([id]);for(const e of document.querySelectorAll(`[data-open="${id}"]`))(e.closest('article')||e).querySelectorAll('.new,.tag').forEach(t=>t.remove());idx=-1;busy=false;dy=0;const n=p.all.length;
+ src=el?.querySelector('.pic')||(el?.closest('article')||el)?.querySelector('.th img,:scope>img');
+ box.classList.toggle('plain',!n);info();fill(i);
+ document.documentElement.classList.add('lock');box.showModal();fit();sl.scrollLeft=i*sl.clientWidth;count();
+ const from=n&&seen(src);
+ if(from){put(pull(),0);fade(sheet,0,1,240);fade(dim,0,1,240);flight=fly(shot(i),from,0,0,()=>{shot(i).style.visibility='';flyer.hidden=true;near(i,shot)});from.style.opacity=0}
+ else{// Safari zeichnet eine neue Fläche sonst erst, während sie schon fährt: zwei Bilder lang unsichtbar an ihrem Platz fertig zeichnen, dann losfahren
+  const y=low();put(pull(),0);sheet.style.opacity=.01;dim.style.opacity=0;let t=0;const go=()=>{if(--t>-2){id2=requestAnimationFrame(go);return}sheet.style.opacity='';ani=settle(y,0,0,pull(),()=>ani=null)};let id2=requestAnimationFrame(go);
+  ani={stop(){cancelAnimationFrame(id2);sheet.style.opacity='';return y}};if(n)near(i,shot)}}
+const shut=(v=0)=>{if(!cur||busy)return;flight?.finish();busy=true;const y=ani?ani.stop():dy;ani=null;put(pull(),y);
+ const i=at(),back=!isPlain()&&cur.pics[i]?.f===cur.from&&seen(src);
+ if(back){fade(sheet,+getComputedStyle(sheet).opacity,0,200);fade(dim,+getComputedStyle(dim).opacity,0,260);flight=fly(shot(i),back,1,v,()=>box.close())}
+ else{if(src)src.style.opacity='';settle(y,low(),v,pull(),()=>box.close(),{cut:1})}};
+box.onclose=()=>{if(!document.documentElement.classList.contains('keys'))document.activeElement?.blur();const done=view==='start'&&cur&&document.querySelector(`.hero>button[data-open="${cur.id}"]`);if(src)src.style.opacity='';cur=src=F=ani=null;busy=false;dy=0;document.documentElement.classList.remove('lock');sl.innerHTML=reel.innerHTML='';full.hidden=flyer.hidden=true;box.classList.remove('held');for(const e of[sheet,dim,flyer,flyer.firstChild]){e.getAnimations().forEach(a=>a.cancel());e.style.cssText=''}
+ if(done){const row=done.parentElement,next=()=>{if(view!=='start'||cur||!done.isConnected)return;recount();if(neu.size>11||!neu.size||calm.matches)return draw();
+  const v=[...row.children].filter(e=>e!==done),x=v.map(e=>e.getBoundingClientRect().left);done.remove();sig.hero=[ver,today(),ids(neu)].join('|');draw();$('hero').querySelector('.pill').textContent=neu.size;v.forEach((e,i)=>{const d=x[i]-e.getBoundingClientRect().left;if(d)e.animate({transform:[`translateX(${d}px)`,'none']},{duration:480,easing:SPRING})})};
+  if(calm.matches)next();else{done.style.opacity=0;done.animate({opacity:[1,0],transform:['none','scale(.9)']},{duration:200,easing:'ease-in'}).onfinish=next}}};
+sl.onscroll=()=>cur&&count();
+sl.onclick=e=>{if(e.target.tagName==='IMG')openFull(at())};
+
+// Runterziehen: Das Blatt klebt direkt am Finger, beim Loslassen übernimmt die Feder das Tempo
+let g=null;
+sheet.addEventListener('touchstart',e=>{if(busy||F||!cur)return;if(e.touches.length>1){if(g?.on)ani=settle(dy,dy=0,0,pull(),()=>ani=null);g=null;return}
+ const t=e.touches[0],held=!!ani;if(ani){dy=ani.stop();ani=null;put(pull(),dy)}
+ g={x:t.clientX,y:t.clientY,base:dy,on:held,parts:pull(),sc:e.target.closest('.sc'),h:[[performance.now(),0,t.clientY]]}},{passive:true});
+sheet.addEventListener('touchmove',e=>{if(!g)return;const t=e.touches[0],mx=t.clientX-g.x,my=t.clientY-g.y;
+ if(!g.on){if(Math.max(Math.abs(mx),Math.abs(my))<4)return;if(my<=Math.abs(mx)||g.sc?.scrollTop>0||!e.cancelable){g=null;return}g.on=true;g.y=t.clientY;flight?.finish();box.classList.add('held')}
+ if(e.cancelable)e.preventDefault();const y=g.base+t.clientY-g.y;dy=y<0?y*.18:y;put(g.parts,dy);g.h.push([performance.now(),0,t.clientY]);if(g.h.length>12)g.h.shift()},{passive:false});
+for(const ev of['touchend','touchcancel'])sheet.addEventListener(ev,()=>{if(!g)return;const o=g;g=null;if(!o.on)return;const v=speed(o.h)[1];if(ev==='touchend'&&(v>.3&&dy>16||dy>low()*(isPlain()?.33:.2)&&v>-.15))shut(v);else{const y=dy;dy=0;ani=settle(y,0,v,pull(),()=>{ani=null;box.classList.remove('held')})}});
+
+// Vollbild: nur das Bild auf Schwarz. Wischen blättert, zwei Finger oder Doppeltipp zoomen, hoch oder runter ziehen schließt
+const GAP=20,tf=(x,y,z)=>`translate3d(${x}px,${y}px,0) scale(${z})`,pic=()=>reel.children[F.i];
+const build=i=>{const W=innerWidth,H=innerHeight;F={i,W,H,S:W+GAP,x:-i*(W+GAP),X:0,Y:0,z:1,o:1,p:new Map,h:[],mode:'',tap:0};
+ F.size=cur.pics.map(x=>{const w=+x.w||1000,h=+x.h||1200,k=Math.min(W/w,H/h);return[w*k,h*k]});
+ reel.innerHTML=cur.pics.map((x,j)=>{const[w,h]=F.size[j];return`<img src="${esc(shot(j)?.src||x.s)}" draggable="false" alt="Leak-Grafik von ${esc(mine()[0].name)}" style="left:${j*F.S+(W-w)/2}px;top:${(H-h)/2}px;width:${w}px;height:${h}px">`}).join('');near(i,j=>reel.children[j]);
+ reel.style.transform=tf(F.x,0,1);fbg.style.opacity=1;$('fnum').textContent=label(i);full.classList.remove('bare');full.hidden=false};
+const place=()=>{pic().style.transform=tf(F.X,F.Y,F.z);fbg.style.opacity=F.o};
+const go=(X,Y,z,o,p=0,done,cut)=>{const a=[F.X,F.Y,F.z,F.o],b=[X,Y,z,o],m=q=>b.map((n,i)=>mix(a[i],n,q));[F.X,F.Y,F.z,F.o]=b;
+ const f=F,r=settle(0,1,p,[[pic(),q=>{const s=m(q);return{transform:tf(s[0],s[1],s[2])}}],[fbg,q=>({opacity:clamp(m(q)[3],0,1)})]],()=>{f.run=null;done?.()},{e:.002,cut});
+ f.run=r&&{stop(){[F.X,F.Y,F.z,F.o]=m(r.stop());place()}}};
+const turn=(i,v=0)=>{const a=F.x;F.i=clamp(i,0,cur.pics.length-1);near(F.i,j=>reel.children[j]);F.x=-F.i*F.S;$('fnum').textContent=label(F.i);const f=F,r=settle(a,F.x,v,[[reel,x=>({transform:tf(x,0,1)})]],()=>f.roll=null);f.roll=r&&{stop(){F.x=r.stop();reel.style.transform=tf(F.x,0,1)}}};
+const spot=i=>{const r=shot(i).getBoundingClientRect();return[r.left+r.width/2-F.W/2,r.top+r.height/2-F.H/2,r.width/F.size[i][0]]};
+const openFull=i=>{if(!cur?.pics.length||busy||F||flight)return;build(i);const s=spot(i);shot(i).style.visibility='hidden';[F.X,F.Y,F.z]=s;F.o=0;place();if(!calm.matches)pic().animate({borderRadius:['18px','0px']},180);go(0,0,1,1);$('fclose').focus({preventScroll:true})};
+const closeFull=(v=0)=>{if(!F||F.shut)return;F.run?.stop();F.roll?.stop();F.shut=true;full.classList.add('bare');const i=F.i;F.x=-i*F.S;reel.style.transform=tf(F.x,0,1);
+ for(const d of sl.children)d.firstElementChild.style.visibility='';sl.scrollLeft=i*sl.clientWidth;count();shot(i).style.visibility='hidden';const s=spot(i);
+ go(s[0],s[1],s[2],0,clamp(v,-.004,.01),()=>{shot(i).style.visibility='';full.hidden=true;reel.innerHTML='';F=null},1)};
+const room=z=>{const[w,h]=F.size[F.i];return[Math.max(0,(w*z-F.W)/2),Math.max(0,(h*z-F.H)/2)]},rub=(v,b)=>Math.abs(v)<=b?v:Math.sign(v)*(b+(Math.abs(v)-b)*.35);
+const zoomAt=(x,y,z)=>{const k=z/F.z,a=x-F.W/2,b=y-F.H/2,[bx,by]=room(z);return[clamp(a-(a-F.X)*k,-bx,bx),clamp(b-(b-F.Y)*k,-by,by),z]};
+// Nach dem Loslassen: Zoom und Lage in die Grenzen holen, mit etwas Nachlauf
+const rest=(vx=0,vy=0)=>{const z=clamp(F.z,1,5),[X,Y]=F.z===z?[F.X,F.Y]:zoomAt(F.W/2,F.H/2,z),[bx,by]=room(z),tx=clamp(X+vx*160,-bx,bx),ty=clamp(Y+vy*160,-by,by),a=tx-F.X,b=ty-F.Y,d=a*a+b*b;if(d<.01&&z===F.z&&F.o===1)return;go(tx,ty,z,1,d>1?clamp((vx*a+vy*b)/d,0,.03):0)};
+const grab=()=>{const p=[...F.p.values()];F.h=[];if(p.length===1){F.h.push([performance.now(),p[0].x,p[0].y]);F.from={x:p[0].x,y:p[0].y,X:F.X,Y:F.Y,r:F.x}}else{const[a,b]=p;F.from={d:Math.hypot(a.x-b.x,a.y-b.y)||1,cx:(a.x+b.x)/2-F.W/2,cy:(a.y+b.y)/2-F.H/2,X:F.X,Y:F.Y,z:F.z}}};
+full.onpointerdown=e=>{if(!F||F.shut||e.target.closest('button')||F.p.size>1||e.button)return;const rolling=!!F.roll;F.run?.stop();F.roll?.stop();F.run=F.roll=null;try{full.setPointerCapture(e.pointerId)}catch{}F.p.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(F.p.size===2){if(F.mode==='x'||rolling)turn(F.i);if(F.o<1){F.o=1;place()}F.mode='pinch';full.classList.add('bare')}else{F.mode=rolling?'x':'';F.moved=rolling;F.t0=performance.now()}grab()};
+full.onpointermove=e=>{const p=F?.p.get(e.pointerId);if(!p||F.shut)return;p.x=e.clientX;p.y=e.clientY;const o=F.from;
+ if(F.mode==='pinch'){if(F.p.size<2)return;const[a,b]=[...F.p.values()],cx=(a.x+b.x)/2-F.W/2,cy=(a.y+b.y)/2-F.H/2;let z=o.z*Math.hypot(a.x-b.x,a.y-b.y)/o.d;z=z<1?1-(1-z)*.6:z>5?5+(z-5)*.25:z;const k=z/o.z;F.z=z;F.X=cx-(o.cx-o.X)*k;F.Y=cy-(o.cy-o.Y)*k;F.o=clamp(z,.4,1);F.moved=true;place();return}
+ let mx=e.clientX-o.x,my=e.clientY-o.y;if(!F.mode){if(Math.hypot(mx,my)<5)return;F.mode=F.z>1.01?'pan':Math.abs(mx)>Math.abs(my)?'x':'y';F.moved=true;o.x=e.clientX;o.y=e.clientY;mx=my=0;if(F.mode==='y')full.classList.add('bare')}
+ F.h.push([performance.now(),e.clientX,e.clientY]);if(F.h.length>12)F.h.shift();
+ if(F.mode==='x'){let x=o.r+mx;const min=-(cur.pics.length-1)*F.S;x=x>0?x*.3:x<min?min+(x-min)*.3:x;F.x=x;reel.style.transform=tf(x,0,1)}
+ else if(F.mode==='y'){F.X=mx;F.Y=my;F.z=1-Math.min(1,Math.abs(my)/F.H)*.4;F.o=1-Math.min(1,Math.abs(my)/(F.H*.55));place()}
+ else{const[bx,by]=room(F.z);F.X=rub(o.X+mx,bx);F.Y=rub(o.Y+my,by);place()}};
+const lift=e=>{if(!F?.p.has(e.pointerId))return;F.p.delete(e.pointerId);if(F.shut)return;if(F.p.size){F.mode='pan';grab();return}
+ const m=F.mode,[vx,vy]=speed(F.h),bare=on=>full.classList.toggle('bare',on);F.mode='';
+ if(m==='x')return turn(Math.round(-(F.x+vx*220)/F.S)>F.i?F.i+1:Math.round(-(F.x+vx*220)/F.S)<F.i?F.i-1:F.i,vx);
+ if(m==='y'){if(e.type==='pointerup'&&(Math.abs(F.Y)>F.H*.12||Math.abs(vy)>.5))return closeFull(Math.abs(vy)/F.H);bare(false);return rest()}
+ if(m||F.moved){if(F.z<.8)return closeFull();if(F.z<=1.01)bare(false);return rest(m==='pan'?vx:0,m==='pan'?vy:0)}
+ if(e.type!=='pointerup')return rest();
+ const now=performance.now();clearTimeout(F.one);if(now-F.tap<300){F.tap=0;const big=F.z>1.05,s=big?[0,0,1]:zoomAt(e.clientX,e.clientY,clamp(Math.max(F.W/F.size[F.i][0],F.H/F.size[F.i][1]),2.5,4));bare(!big);go(...s,1)}
+ else{F.tap=now;rest();const f=F;F.one=setTimeout(()=>f===F&&!f.shut&&full.classList.toggle('bare'),300)}};
+full.onpointerup=full.onpointercancel=lift;
+full.addEventListener('wheel',e=>{if(!F||F.shut)return;e.preventDefault();F.run?.stop();F.run=null;[F.X,F.Y,F.z]=zoomAt(e.clientX,e.clientY,clamp(F.z*Math.exp(-e.deltaY*.003),1,5));F.o=1;place()},{passive:false});
+
+box.addEventListener('click',e=>{const k=e.target.closest('[data-pick]');if(k)return pick(k.dataset.pick);if(e.target===dim||e.target===sheet&&isPlain()||e.target.closest('[data-shut]'))shut()});
+$('close').onclick=()=>shut();$('fclose').onclick=()=>closeFull();box.oncancel=e=>{e.preventDefault();F?closeFull():shut()};$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+box.onkeydown=e=>{const d=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0;if(d){e.preventDefault();if(!F)step(d);else if(!F.shut){F.roll?.stop();if(F.z!==1)go(0,0,1,1);turn(F.i+d)}}else if((e.key==='Enter'||e.key===' ')&&e.target.parentElement===sl){e.preventDefault();openFull(at())}};
+// Ansicht wechseln, Scrollstand je Ansicht merken
+const SPRING=CSS.supports('transition-timing-function','linear(0,1)')?'linear(0,.036 2.6%,.143 5.6%,.62 14.9%,.813 19.6%,.943 24.6%,1.006 30.2%,1.016 36%,1.01 45%,1.002 60%,1)':'cubic-bezier(.2,.9,.25,1)';
+// Die alte Ansicht blendet an ihrer Stelle aus, die neue gleitet aus der Richtung ihres Tabs herein. Ein neuer Tipp bricht das sauber ab
+let leave=null;const enter=(els,x)=>{for(const e of els)if(e&&!e.hidden)e.animate(e.id==='bar'?{opacity:[0,1]}:{opacity:[0,1],transform:[`translate3d(${x}px,0,0)`,'none']},{duration:e.id==='bar'?200:420,easing:e.id==='bar'?'ease-out':SPRING})};
+const show=(v,y)=>{leave?.();const from=view,old=$('p-'+from),top=old.getBoundingClientRect().top,ix=k=>TABS.findIndex(t=>t[0]===k),dir=Math.sign(ix(v)-ix(from)),hadWho=!$('who').hidden;pos[from]=scrollY;view=v;const to=y??pos[v]??0;recount();draw(to>0);scrollTo(0,to);
+ if(calm.matches||v===from)return;const base=document.querySelector('.wrap').getBoundingClientRect().top;old.classList.add('out');old.style.top=top-base+'px';
+ const a=old.animate({opacity:[1,0],transform:['none',`translate3d(${-dir*16}px,0,0)`]},{duration:150,easing:'ease-out',fill:'forwards'}),x=dir*26;leave=()=>{leave=null;a.cancel();old.classList.remove('out');old.style.top='';for(const e of[$('p-start'),$('who'),$('bar'),...TABS.slice(1).map(t=>$('f-'+t[0]))])e.getAnimations().forEach(n=>n.cancel())};a.onfinish=()=>{a.cancel();old.classList.remove('out');old.style.top=''};
+ enter([v==='start'?$('p-start'):$('f-'+v),v==='neu'&&$('bar'),!hadWho&&$('who')],x);if(v!=='suche')pop(document.querySelector(`#nav [data-view=${v}] svg`),.82)};
+const BOUNCE=SPRING.startsWith('linear')?'linear(0,.12 5%,.62 15%,1.08 28%,1.13 34%,1.03 50%,.99 62%,1)':'cubic-bezier(.3,1.5,.5,1)',pop=(e,s)=>{if(e&&!calm.matches)e.animate({transform:[`scale(${s})`,'none']},{duration:520,easing:BOUNCE})};
+const refilter=()=>{draw();if(!calm.matches)$('f-'+view).animate({opacity:[0,1],transform:['translate3d(0,8px,0)','none']},{duration:320,easing:SPRING})};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.open)open(d.open,+d.i||0,b);
+ else if('read'in d){see(leaks.map(p=>p.id));topic='Alles';show('neu',0)}
+ else if(d.save){saved.has(d.save)?saved.delete(d.save):saved.add(d.save);store.set('eafc-saved',[...saved]);keepSaved();document.querySelectorAll(`[data-save="${d.save}"]`).forEach(x=>{x.setAttribute('aria-pressed',saved.has(d.save));if(saved.has(d.save))pop(x.firstElementChild,.6)});const a=view==='gemerkt'&&!cur&&b.closest('article');if(a&&!calm.matches)a.animate({opacity:[1,0],transform:['none','scale(.96)']},{duration:180,easing:'ease-in',fill:'forwards'}).onfinish=()=>view==='gemerkt'&&!cur&&draw(true);else if(view==='gemerkt'&&!cur)draw(true)}
+ else if(d.view){if(document.body.classList.contains('min')&&d.view===view){document.body.classList.remove('min');return}if(d.view===view){scrollTo({top:0,behavior:'smooth'});return}if(who&&d.view==='start'){pos[view]=0;const a=view;who='';show(d.view);pos[a]=0}else show(d.view);if(view==='suche')$('q').focus({preventScroll:true})}
+ else if('who'in d){if(view==='start'){who=d.who;topic='Alles';show('neu',0)}else{who=who===d.who?'':d.who;refilter()}}
+ else if('tag'in d){who='';refilter();scrollTo(0,0)}
+ else if(d.topic&&view!=='neu'){who='';topic=d.topic;show('neu',0)}
+ else if(d.topic){topic=d.topic;const top=()=>$('f-neu').getBoundingClientRect().top+scrollY-62,far=scrollY>top();refilter();if(far||scrollY>top())scrollTo(0,Math.max(0,top()))}
+});
+
+let wait;$('q').oninput=()=>{clearTimeout(wait);wait=setTimeout(()=>posts.length&&draw(),120)};
+addEventListener('resize',()=>{clearTimeout(wait);wait=setTimeout(()=>{if(posts.length)draw(true);if(cur){fit();sl.scrollLeft=Math.max(0,idx)*sl.clientWidth;if(F&&!F.shut)build(F.i)}},120)});
+let ly=0,run=0;addEventListener('scroll',()=>{const y=Math.max(0,scrollY),d=y-ly;ly=y;run=Math.sign(d)===Math.sign(run)?run+d:d;const c=document.body.classList;c.toggle('far',y>150);if(run>50&&y>320&&view!=='suche')c.add('min');else if(run<-24||y<80)c.remove('min')},{passive:true});
+$('nav').addEventListener('focusin',e=>{if(document.documentElement.classList.contains('keys'))document.body.classList.remove('min')});
+// Tastatur oder Finger: steuert den Fokusrahmen
+const keys=on=>document.documentElement.classList.toggle('keys',on);
+addEventListener('keydown',e=>{if(e.key==='Tab'||e.key.startsWith('Arrow'))keys(true)},true);for(const t of['pointerdown','touchstart'])addEventListener(t,()=>keys(false),{capture:true,passive:true});
+// Licht unter dem Finger
+addEventListener('pointerdown',e=>{const g=e.target.closest?.('.glass');if(!g)return;const r=g.getBoundingClientRect();g.style.setProperty('--x',e.clientX-r.left+'px');g.style.setProperty('--y',e.clientY-r.top+'px')},{passive:true});
+let left=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)left=Date.now();else if(left&&Date.now()-left>6e4&&posts.length&&!cur)draw(true)});
+setInterval(()=>{if(!document.hidden&&posts.length&&!cur){ticks($('p-'+view));state()}},3e4);
+// Beim Berühren schon das größere Bild anfordern
+document.addEventListener('pointerdown',e=>{const b=e.target.closest?.('[data-open]'),x=b&&leaks.find(l=>l.id===b.dataset.open)?.all[+b.dataset.i||0];if(x)new Image().src=x.s},{passive:true});
+// Daten übernehmen; o = bisherige Ansicht, wenn während der Nutzung neue Leaks kommen
+const take=(d,o)=>{const ok=/^img\/[\w.-]+$/,clean=p=>({...p,avatar:ok.test(p.avatar)?p.avatar:'',pics:(p.pics||[]).filter(x=>ok.test(x.f)&&ok.test(x.s)).map(x=>ok.test(x.m)?x:{...x,m:x.s})}),num=p=>p&&/^\d+$/.test(p.id);posts=d.posts.filter(num).map(p=>({...clean(p),k:Array.isArray(p.k)?p.k:[],g:(Array.isArray(p.g)?p.g:[]).filter(x=>/^\d+$/.test(x)),rt:Array.isArray(p.rt)?p.rt.filter(h=>h!==p.handle):[],q:num(p.q)?clean(p.q):null}));accs=d.accounts.filter(a=>!a.avatar||ok.test(a.avatar));faces={};for(const p of posts)for(const x of[p,p.q])if(x?.avatar)faces[x.handle]=x.avatar;for(const a of accs)if(a.avatar)faces[a.handle]=a.avatar;checked=d.checkedAt;posts.sort((a,b)=>b.ts-a.ts);ver++;group();keepSaved();mark(o);if(o)recount();draw(!!o?.y);if(o?.y){ly=o.y;scrollTo(0,o.y)}ahead()};
+data.then(d=>take(d)).catch(()=>{$('state').textContent='';for(const[v]of TABS)$('p-'+v).classList.toggle('off',v!=='start');$('p-start').innerHTML=empty('Leaks laden gerade nicht','Prüfe deine Internetverbindung. Sobald es geht, lädt die Seite von selbst.')});
+// Beim Zurückkehren und alle fünf Minuten nach neuen Leaks sehen. Übernommen wird nur, wenn gerade kein Leak offen ist
+let asked=Date.now(),waiting=null;
+const renew=()=>{if(waiting&&!cur&&!document.hidden){const d=waiting;waiting=null;take(d,{y:scrollY,neu:[...neu],at:Date.now(),checked})}};
+const ask=()=>{if(document.hidden||Date.now()-asked<3e4)return;asked=Date.now();load().then(d=>{if(d.checkedAt!==checked){waiting=d;renew()}}).catch(()=>{})};
+document.addEventListener('visibilitychange',ask);addEventListener('online',()=>{asked=0;ask()});setInterval(()=>{if(Date.now()-asked>3e5||!posts.length)ask()},3e4);box.addEventListener('close',()=>setTimeout(renew,900));
+// Farbe der iPhone-Statusleiste dem geöffneten Leak anpassen
+const bars=[...document.querySelectorAll('meta[name=theme-color]')],base=bars.map(m=>m.content);new MutationObserver(()=>{const dark=box.open&&!isPlain();bars.forEach((m,i)=>m.content=dark?'#0c0c0f':base[i])}).observe(box,{attributes:true,attributeFilter:['open']});
+if('serviceWorker'in navigator&&isSecureContext)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script></body></html>

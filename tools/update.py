@@ -1,0 +1,323 @@
+#!/usr/bin/env python3
+"""EA FC Leaks: neue Leaker-Beiträge holen und die Seitendaten aktualisieren.
+
+  python3 -I update.py fetch  ORDNER   ORDNER/posts.json lesen, Neues über FxTwitter holen,
+                                       Bilder verkleinern, new.json und sheet.jpg schreiben
+  python3 -I update.py finish ORDNER   de.json übernehmen, posts.json schreiben,
+                                       Dateiliste zum Veröffentlichen ausgeben
+
+de.json: {"<id>": {"t": "deutsche Kurzfassung", "k": ["Thema"]}, "<id>": null}   (null = kein Leak)
+"""
+import colorsys, io, json, re, subprocess, sys, time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from PIL import Image
+
+HANDLES = ['FutSheriff', 'AsyFutTrader', 'Fut_scoreboard', 'News_FC26', 'fifa_romania', 'FutPoliceLeaks', 'DetectiveFUT',
+           'EAsportsFCleak', 'FutReveal', 'MercadoFCleaks', 'Futdonk', 'WeaverFUT', 'KillerFutCoins']
+API, UA = 'https://api.fxtwitter.com/2/profile/', 'EAFCLeakPage/1.0'
+WAYS = ['/statuses?count=30', '/statuses?count=30&with_replies=1', '/media?count=30']  # je nach Account antwortet nicht jeder
+KEEP_DAYS, NEW_DAYS, REPUBLISH_H = 7, 3, 3
+PAUSES = [0, 8, 20, 35, 50, 60]  # Aussetzer von FxTwitter dauern oft Minuten: fehlende Accounts nach diesen Pausen (s) erneut fragen
+ALARM_H = 8  # so lange darf kein einziger Account antworten, bevor der Auftrag Bescheid gibt
+AD = re.compile(r'coin ?shop|futcoin|(buy|cheap|safe|sell).{0,25}coins|fc ?27 coins|\d+ ?% ?(off|discount)|use code|promo ?code|discount|giveaway|whop\.com|t\.me/|discord\.(gg|com)|my discord|trading group|join (us|now|my|our)|follow .{0,30}to (win|enter)|without the grind|futdeepview', re.I)
+NOISE = re.compile(r'^\W*NEW STORE PACKS ADDED\W*$|(xbox live|psn|servers?|ea app).{0,30}\b(down|back up|online|maintenance)|expiring today', re.I)
+skip = lambda t: bool(AD.search(t) or NOISE.search(t))
+
+
+def get(url, limit=8_000_000):
+    r = subprocess.run(['curl', '-sS', '-m', '20', '-A', UA, '-w', '\n%{http_code}', url], capture_output=True)
+    body, _, code = r.stdout.rpartition(b'\n')
+    return (int(code or 0) if r.returncode == 0 else 0), body[:limit]
+
+
+def account(h):
+    why = ''
+    for way in WAYS:
+        code, body = get(API + h + way)
+        if code != 200:
+            why = f'HTTP {code}'
+            continue
+        try:
+            res = json.loads(body).get('results') or []
+        except ValueError:
+            why = 'kein JSON'
+            continue
+        who = lambda a: ((a or {}).get('screen_name') or '').lower()  # eigene Beiträge und echte Retweets, keine Antworten
+        own = [s for s in res if s.get('type') == 'status' and re.fullmatch(r'\d+', str(s.get('id')))
+               and (who(s['reposted_by']) == h.lower() if s.get('reposted_by') else not s.get('replying_to') and who(s.get('author')) == h.lower())]
+        if own:
+            return h, own, ''
+        why = 'leer'
+    return h, [], why
+
+
+def accounts(dead=()):
+    """Alle Accounts abfragen; wer nicht antwortet, kommt in der nächsten Runde wieder dran.
+    Auf dead (seit Tagen stumm) wird nicht eigens gewartet, sie werden nur mitgefragt."""
+    got, todo = {}, list(HANDLES)
+    for pause in PAUSES:
+        time.sleep(pause)
+        with ThreadPoolExecutor(4) as ex:
+            for r in ex.map(account, todo):
+                got[r[0]] = r
+        todo = [h for h in todo if not got[h][1]]
+        if not set(todo) - set(dead):
+            break
+    return [got[h] for h in HANDLES]
+
+
+def tone(im):
+    """Dunkler, zum Bild passender Farbton aus dem unteren Bildteil."""
+    w, h = im.size
+    raw = im.crop((0, int(h * .55), w, h)).resize((24, 24)).tobytes()
+    tot, n = [0, 0, 0], 0
+    for i in range(0, len(raw), 3):
+        r, g, b = raw[i:i + 3]
+        _, l, s = colorsys.rgb_to_hls(r / 255, g / 255, b / 255)
+        wt = .05 + s * (1 - abs(2 * l - 1))
+        tot, n = [tot[0] + r * wt, tot[1] + g * wt, tot[2] + b * wt], n + wt
+    hh, _, s = colorsys.rgb_to_hls(*[t / n / 255 for t in tot])
+    return '#%02x%02x%02x' % tuple(round(c * 255) for c in colorsys.hls_to_rgb(hh, .19, min(s, .62)))
+
+
+def store(data, name, img):
+    """Speichert <name>.webp (Vollbild), <name>s.webp (Karte) und <name>m.webp (Liste) und liefert Pfade, Maße und Farbton."""
+    im = Image.open(io.BytesIO(data)).convert('RGB')
+    im.thumbnail((1200, 1500))
+    im.save(img / f'{name}.webp', quality=80, method=5)
+    sm = im.copy()
+    sm.thumbnail((640, 900))
+    sm.save(img / f'{name}s.webp', quality=72, method=5)
+    mini = im.copy()
+    mini.thumbnail((264, 400))
+    mini.save(img / f'{name}m.webp', quality=70, method=5)
+    return {'f': f'img/{name}.webp', 's': f'img/{name}s.webp', 'm': f'img/{name}m.webp', 'w': im.width, 'h': im.height}, tone(im)
+
+
+def status(t):
+    return 'off' if re.search(r'official (stats|cards?|ps\+)', t, re.I) else 'pred' if re.search(r'predict|prédiction', t, re.I) else ''
+
+
+def base(s):
+    """Ein X-Beitrag in unserem Format; _u sind die Bildadressen, _a das Profilbild."""
+    au, m, t = s['author'], s.get('media') or {}, (s.get('text') or '').strip()
+    return {'id': s['id'], 'handle': au['screen_name'], 'name': au.get('name') or au['screen_name'], 'text': t, 'ts': s['created_timestamp'] * 1000,
+            'url': f"https://x.com/{au['screen_name']}/status/{s['id']}", 'video': bool(m.get('videos')), '_a': str(au.get('avatar_url') or ''),
+            '_u': [p['url'] for p in m.get('photos') or [] if re.match(r'https://pbs\.twimg\.com/media/[\w-]+\.\w+', p.get('url', ''))][:4]}
+
+
+def quoted(s):
+    """Der zitierte Beitrag, außer er ist Werbung."""
+    q = s.get('quote') or {}
+    if q.get('type') == 'status' and re.fullmatch(r'\d+', str(q.get('id'))) and q.get('author') and not skip(q.get('text') or ''):
+        return base(q)
+
+
+def refs(P):
+    """Alle Bilddateien, auf die posts.json verweist."""
+    out = {a['avatar'] for a in P['accounts'] if a.get('avatar')}
+    for p in P['posts']:
+        for x in (p, p.get('q') or {}):
+            out |= {i[k] for i in x.get('pics', []) for k in 'fsm' if i.get(k)} | ({x['avatar']} if x.get('avatar') else set())
+    return out
+
+
+def media(D, items, P):
+    """Lädt Bilder und Profilbilder für Beiträge samt Zitaten; schon Vorhandenes wird wiederverwendet."""
+    img = D / 'img'
+    img.mkdir(exist_ok=True)
+    every = [x for p in items for x in (p, p.get('q')) if x and '_u' in x]
+    have = {x['id']: (x['pics'], x.get('tone')) for p in P['posts'] for x in (p, p.get('q') or {}) if x.get('pics')}
+    faces = {a['handle']: a['avatar'] for a in P['accounts'] if a.get('avatar')}
+    faces.update({x['handle']: x['avatar'] for p in P['posts'] for x in (p, p.get('q') or {}) if x.get('avatar')})
+
+    def pics(x):
+        out, col = [], None
+        for i, u in enumerate(x['_u']):
+            code, body = get(u.split('?')[0] + '?name=large')
+            try:
+                if code == 200:
+                    a, c = store(body, f"{x['id']}_{i}", img)
+                    out.append(a)
+                    col = col or c
+            except OSError:
+                pass
+        return x['id'], (out, col)
+
+    def face(x):
+        h, u = x['handle'], x['_a']
+        if u.startswith('https://pbs.twimg.com/') and re.fullmatch(r'\w+', h):
+            code, body = get(re.sub(r'_(normal|bigger|200x200)\.', '_200x200.', u))
+            try:
+                if code == 200:
+                    Image.open(io.BytesIO(body)).convert('RGB').resize((160, 160)).save(img / f'av_{h}.webp', quality=82)
+                    return h, f'img/av_{h}.webp'
+            except OSError:
+                pass
+        return h, None
+    with ThreadPoolExecutor(8) as ex:
+        have.update(ex.map(pics, {x['id']: x for x in every if x['id'] not in have}.values()))
+        faces.update(ex.map(face, {x['handle']: x for x in every if x['handle'] not in faces}.values()))
+    listed = {a['handle'] for a in P['accounts'] if a.get('avatar')}
+    for x in every:
+        x['pics'], c = have[x['id']]
+        if c:
+            x['tone'] = c
+        if x['handle'] not in listed and faces.get(x['handle']):
+            x['avatar'] = faces[x['handle']]
+        del x['_u'], x['_a']
+
+
+def keys(p):
+    """Zu welchen Leaks ein Beitrag gehört: g, sonst steht er für sich."""
+    return p.get('g') or [p['id']]
+
+
+def link(items, new):
+    """Verweise neuer Beiträge auf die Kennung des Leaks auflösen; Unbekanntes fällt weg."""
+    ids = {p['id'] for p in new}
+    byid, every = {p['id']: p for p in items}, {k for p in items if p['id'] not in ids for k in keys(p)}
+
+    def root(i, seen=()):
+        g = byid.get(i, {}).get('g')
+        return root(g[0], (*seen, i)) if g and i not in seen else i
+    out = {}
+    for p in new:
+        g = [root(x) for x in p.get('g', []) if x in byid or x in every]
+        out[p['id']] = [x for x in dict.fromkeys(g) if x != p['id']][:4]
+    for p in new:
+        p.pop('g', None)
+        if out[p['id']]:
+            p['g'] = out[p['id']]
+
+
+def message(items, old):
+    """Text der Push-Nachricht: nur Leaks, die es vorher noch nicht gab."""
+    m = {}
+    for p in items:
+        for k in keys(p):
+            m.setdefault(k, []).append(p)
+    fresh = [(len({p['handle'] for p in v}), max(p['ts'] for p in v), next((p for p in v if p['id'] == k), v[0])['t']) for k, v in m.items() if k not in old]
+    if not fresh:
+        return ''
+    n = len(fresh)
+    text, titles = f"{n} neue Leaks: " if n > 1 else 'Neuer Leak: ', [t for *_, t in sorted(fresh, reverse=True)]
+    for i, t in enumerate(titles):
+        if i and len(text) + len(t) > 165:
+            return text + f' · und {n - i} weitere'
+        text += (' · ' if i else '') + t
+    return text
+
+
+def fetch(D):
+    P = json.loads((D / 'posts.json').read_text())
+    byid, drop = {p['id']: p for p in P['posts']}, set(P.get('drop', []))
+    now, new, acc = int(time.time() * 1000), {}, {a['handle']: a for a in P['accounts']}
+    last = max((a.get('okAt') or 0 for a in P['accounts']), default=0)
+    found = accounts([h for h in HANDLES if (acc.get(h) or {}).get('okAt', 0) < now - 2 * 864e5])
+    for h, own, why in found:
+        a = acc.setdefault(h, {'handle': h, 'name': h, 'okAt': 0})
+        print(f'{h}: ' + (f'ok, {len(own)} Beiträge' if own else f'nicht erreichbar ({why})'))
+        if own:
+            a['okAt'] = now
+        for s in own:
+            p, rt = base(s), bool(s.get('reposted_by'))
+            if not rt:
+                a['name'] = p['name']
+            if p['id'] in drop or skip(p['text']) or p['ts'] < now - NEW_DAYS * 864e5:
+                continue
+            if p['id'] not in byid:
+                p['st'] = status(p['text'])
+                q = quoted(s)
+                if q:
+                    p['q'] = q
+                byid[p['id']] = new[p['id']] = p
+            if rt and p['handle'].lower() != h.lower() and h not in byid[p['id']].setdefault('rt', []):
+                byid[p['id']]['rt'].append(h)
+    ok = sum(bool(own) for _, own, _ in found)
+    print(f'\n{ok} von {len(HANDLES)} Accounts erreicht')
+    if not ok and now - last > ALARM_H * 36e5:
+        print(f'MELDEN: seit {(now - last) / 36e5:.0f} Stunden kein Account erreichbar')
+    known = {p['id'] for p in P['posts']}
+    media(D, new.values(), P)
+    for a in acc.values():  # Profilbild neuer Leaker
+        f = next((p['avatar'] for p in new.values() if p['handle'] == a['handle'] and p.get('avatar')), None)
+        if f and not a.get('avatar'):
+            a['avatar'] = f
+    posts = sorted(new.values(), key=lambda p: -p['ts'])
+    P['accounts'] = list(acc.values())
+    P['_checked'] = now
+    (D / 'new.json').write_text(json.dumps({'state': P, 'posts': posts}, ensure_ascii=False))
+    print(f'\n{len(posts)} neue Beiträge')
+    for p in posts:
+        print(f"\n[{p['id']}] @{p['handle']}" + (f" (repostet von {', '.join(p['rt'])})" if p.get('rt') else '') + f" · {len(p['pics'])} Bilder\n{p['text']}")
+        if p.get('q'):
+            q = p['q']
+            print(f"   ZITIERT @{q['handle']}" + (' (schon auf der Seite)' if q['id'] in known else '') + f" · {len(q['pics'])} Bilder: {q['text']}")
+    th = [(x['id'], i['s']) for p in posts for x in (p, p.get('q') or {}) for i in x.get('pics', []) if (D / i['s']).exists()]
+    if th:
+        n = min(6, len(th))
+        sheet = Image.new('RGB', (n * 330, (len(th) + n - 1) // n * 330))
+        for k, (_, f) in enumerate(th):
+            im = Image.open(D / f).convert('RGB')
+            im.thumbnail((326, 326))
+            sheet.paste(im, (k % n * 330, k // n * 330))
+        sheet.save(D / 'sheet.jpg', quality=80)
+        print(f'\nBildübersicht: {D}/sheet.jpg (Reihenfolge wie oben, erst Beitrag, dann Zitat)')
+    tags = sorted({k for p in P['posts'] if p['ts'] > now - 3 * 864e5 for k in p.get('k', [])})
+    print('\nBisherige Themen:', ' | '.join(tags))
+    m = {}
+    for p in P['posts']:
+        for k in keys(p):
+            m.setdefault(k, []).append(p)
+    print('\nBisherige Leaks (Kennung: Kurzfassung · Leaker):')
+    for k, v in m.items():
+        if max(p['ts'] for p in v) > now - 4 * 864e5:
+            print(f"{k}: {next((p for p in v if p['id'] == k), v[-1]).get('t')} · {', '.join(dict.fromkeys(p['handle'] for p in v))}")
+
+
+def finish(D):
+    N = json.loads((D / 'new.json').read_text())
+    P, new = N['state'], N['posts']
+    de = json.loads((D / 'de.json').read_text()) if (D / 'de.json').exists() else {}
+    before, had, prev = refs(json.loads((D / 'posts.json').read_text())), {p['id'] for p in P['posts']}, P.get('checkedAt', 0)
+    now = P.pop('_checked')
+    old, fresh = {k for p in P['posts'] for k in keys(p)} | had, []
+    added = 0
+    for p in new:
+        if p['id'] in de and de[p['id']] is None:
+            P.setdefault('drop', []).append(p['id'])
+        elif p['id'] in de and p['id'] not in had:
+            d = de[p['id']]
+            p.update(t=str(d.get('t', ''))[:140], k=[str(k)[:40] for k in d.get('k', [])][:4])
+            g = d.get('g') or []
+            p['g'] = [str(x) for x in (g if isinstance(g, list) else [g])]
+            fresh.append(p)
+            P['posts'].append(p)
+            added += 1
+        elif p['id'] not in de:
+            print('OHNE KURZFASSUNG, wird beim nächsten Lauf erneut angeboten:', p['id'])
+    link(P['posts'], fresh)
+    push = message(P['posts'], old)
+    P['posts'] = sorted((p for p in P['posts'] if p['ts'] >= now - KEEP_DAYS * 864e5), key=lambda p: -p['ts'])
+    after = refs(P)
+    files, remove = {f for f in after - before if (D / f).exists()}, sorted(before - after)
+    P['drop'] = P.get('drop', [])[-300:]
+    if any(a['okAt'] == now for a in P['accounts']):
+        P['checkedAt'] = now
+    if not added and not files and now - prev < REPUBLISH_H * 36e5:
+        print('NICHTS ZU VERÖFFENTLICHEN')
+        return
+    (D / 'posts.json').write_text(json.dumps(P, ensure_ascii=False, separators=(',', ':')))
+    if (D / '.git').exists():  # Repository: alles löschen, worauf die Seite nicht mehr verweist
+        for f in (D / 'img').iterdir():
+            if f'img/{f.name}' not in after:
+                f.unlink()
+    print(f'{added} neu, {len(P["posts"])} gesamt. Veröffentlichen mit:')
+    print('NACHRICHT: ' + (push or 'keine'))
+    print(json.dumps({'files': [{'as': f, 'path': str(D / f)} for f in ['posts.json', *sorted(files)]], 'remove': remove}))
+
+
+if __name__ == '__main__':
+    {'fetch': fetch, 'finish': finish}[sys.argv[1]](Path(sys.argv[2]).resolve())
