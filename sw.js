@@ -18,16 +18,17 @@ addEventListener('fetch', e => {
   if (q.method !== 'GET' || u.origin !== location.origin) return;
   const pic = u.pathname.includes('/img/'), key = u.origin + u.pathname;
   if (q.mode === 'navigate') {
-    const had = caches.match(key), text = had.then(r => r && r.clone().text());
+    // Erst antworten, dann vergleichen: Der Start wartet auf nichts
+    const had = caches.match(key), old = caches.match(key).then(r => r && r.text());
     const net = fetch(u, { cache: 'no-cache' }).then(async res => {
       if (!res.ok) return res;
-      const now = await res.clone().text(), old = await text;
-      await keep(PAGE, key, res.clone());
-      if (old && old !== now) for (const c of await clients.matchAll()) c.postMessage('neu');
+      const [now, was] = await Promise.all([res.clone().text(), old]);
+      if (was !== now) await keep(PAGE, key, res.clone());
+      if (was && was !== now) for (const c of await clients.matchAll()) c.postMessage('neu');
       return res;
     });
     e.waitUntil(net.catch(() => {}));
-    return e.respondWith(had.then(async r => { await text; return r || net; }));
+    return e.respondWith(had.then(r => r || net));
   }
   e.respondWith((async () => {
     if (pic) { const had = await caches.match(key); if (had) return had; }
