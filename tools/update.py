@@ -19,6 +19,7 @@ API, UA = 'https://api.fxtwitter.com/2/profile/', 'EAFCLeakPage/1.0'
 WAYS = ['/statuses?count=30', '/statuses?count=30&with_replies=1', '/media?count=30']  # je nach Account antwortet nicht jeder
 KEEP_DAYS, NEW_DAYS, REPUBLISH_H = 7, 3, .75  # der Tab Quellen zeigt den Stand je Leaker, darum jeden stündlichen Lauf hochladen
 PAUSES = [0, 8, 20, 35, 50, 60]  # Aussetzer von FxTwitter dauern oft Minuten: fehlende Accounts nach diesen Pausen (s) erneut fragen
+MAX_PICS = 10  # Bilder je Beitrag
 ALARM_H = 8  # so lange darf kein einziger Account antworten, bevor der Auftrag Bescheid gibt
 AD = re.compile(r'coin ?shop|futcoin|(buy|cheap|safe|sell).{0,25}coins|fc ?27 coins|\d+ ?% ?(off|discount)|use code|promo ?code|discount|giveaway|whop\.com|t\.me/|discord\.(gg|com)|my discord|trading group|join (us|now|my|our)|follow .{0,30}to (win|enter)|without the grind|futdeepview', re.I)
 NOISE = re.compile(r'^\W*NEW STORE PACKS ADDED\W*$|(xbox live|psn|servers?|ea app).{0,30}\b(down|back up|online|maintenance)|expiring today', re.I)
@@ -81,18 +82,31 @@ def tone(im):
     return '#%02x%02x%02x' % tuple(round(c * 255) for c in colorsys.hls_to_rgb(hh, .19, min(s, .62)))
 
 
+def look(f):
+    """Fingerabdruck eines Bildes: Hell-Dunkel-Verlauf (256 Bit), Seitenverhältnis und grobe Farben."""
+    im = Image.open(f).convert('RGB')
+    g = im.convert('L').resize((17, 16), Image.LANCZOS).tobytes()
+    return sum((g[y * 17 + x] > g[y * 17 + x + 1]) << (y * 16 + x) for y in range(16) for x in range(16)), im.width / im.height, im.resize((24, 24), Image.BOX).tobytes()
+
+
+def alike(a, b):
+    """Dasselbe Bild? Gleiche liegen bei höchstens 2 Bit und 0,7 Farbabstand, ähnliche Vorlagen erst ab 7 Bit und 4."""
+    return abs(a[1] / b[1] - 1) < .015 and bin(a[0] ^ b[0]).count('1') <= 4 and sum(abs(x - y) for x, y in zip(a[2], b[2])) <= 2 * len(a[2])
+
+
 def store(data, name, img):
     """Speichert <name>.webp (Vollbild), <name>s.webp (Karte) und <name>m.webp (Liste) und liefert Pfade, Maße und Farbton."""
     im = Image.open(io.BytesIO(data)).convert('RGB')
+    full = im.width
     im.thumbnail((1200, 1500))
-    im.save(img / f'{name}.webp', quality=80, method=5)
+    im.save(img / f'{name}.webp', quality=80, method=6)
     sm = im.copy()
     sm.thumbnail((640, 900))
-    sm.save(img / f'{name}s.webp', quality=72, method=5)
+    sm.save(img / f'{name}s.webp', quality=72, method=6)
     mini = im.copy()
     mini.thumbnail((264, 400))
-    mini.save(img / f'{name}m.webp', quality=70, method=5)
-    return {'f': f'img/{name}.webp', 's': f'img/{name}s.webp', 'm': f'img/{name}m.webp', 'w': im.width, 'h': im.height}, tone(im)
+    mini.save(img / f'{name}m.webp', quality=70, method=6)
+    return {'f': f'img/{name}.webp', 's': f'img/{name}s.webp', 'm': f'img/{name}m.webp', 'w': im.width, 'h': im.height}, tone(im), full > 1.2 * im.width
 
 
 def status(t):
@@ -104,7 +118,7 @@ def base(s):
     au, m, t = s['author'], s.get('media') or {}, (s.get('text') or '').strip()
     return {'id': s['id'], 'handle': au['screen_name'], 'name': au.get('name') or au['screen_name'], 'text': t, 'ts': s['created_timestamp'] * 1000,
             'url': f"https://x.com/{au['screen_name']}/status/{s['id']}", 'video': bool(m.get('videos')), '_a': str(au.get('avatar_url') or ''),
-            '_u': [p['url'] for p in m.get('photos') or [] if re.match(r'https://pbs\.twimg\.com/media/[\w-]+\.\w+', p.get('url', ''))][:4]}
+            '_u': [p['url'] for p in m.get('photos') or [] if re.match(r'https://pbs\.twimg\.com/media/[\w-]+\.\w+', p.get('url', ''))][:MAX_PICS]}
 
 
 def quoted(s):
@@ -123,6 +137,36 @@ def refs(P):
     return out
 
 
+def twins(D, items, P):
+    """Posten mehrere Leaker dieselbe Grafik, verweisen alle auf eine Datei, und zwar auf die größte (finish löscht den Rest).
+    Liefert je neuem Beitrag die Kennungen der Leaks, die schon dasselbe Bild zeigen."""
+    seen, same, pic = {}, {}, lambda p: [i for x in (p, p.get('q') or {}) for i in x.get('pics', [])]
+    for p in P['posts']:
+        for i in pic(p):
+            if i['f'] not in seen and (D / i['m']).exists():
+                seen[i['f']] = [look(D / i['m']), i, keys(p)[0]]
+    for p in sorted(items, key=lambda p: p['ts']):
+        for i in pic(p):
+            if i['f'] in seen:
+                hit = seen[i['f']]
+            else:
+                me = look(D / i['m'])
+                hit = next((h for h in seen.values() if alike(me, h[0])), None)
+                if not hit:
+                    seen[i['f']] = [me, i, p['id']]
+                    continue
+                was, best = {hit[1]['f'], i['f']}, dict(i if i['w'] > hit[1]['w'] * 1.2 else hit[1])
+                for j in [j for q in (*P['posts'], *items) for j in pic(q)]:
+                    if j['f'] in was:
+                        j.clear()
+                        j.update(best)
+                seen = {k: v for k, v in seen.items() if k not in was}
+                seen[best['f']] = hit = [hit[0], best, hit[2]]
+            if hit[2] != p['id']:
+                same.setdefault(p['id'], []).append(hit[2])
+    return {k: list(dict.fromkeys(v)) for k, v in same.items()}
+
+
 def media(D, items, P):
     """Lädt Bilder und Profilbilder für Beiträge samt Zitaten; schon Vorhandenes wird wiederverwendet."""
     img = D / 'img'
@@ -138,7 +182,9 @@ def media(D, items, P):
             code, body = get(u.split('?')[0] + '?name=large')
             try:
                 if code == 200:
-                    a, c = store(body, f"{x['id']}_{i}", img)
+                    a, c, more = store(body, f"{x['id']}_{i}", img)
+                    if more:  # Original ist deutlich größer: beim Zoomen lädt die Seite es direkt von X
+                        a['o'] = re.search(r'/media/([\w-]+)\.', u)[1]
                     out.append(a)
                     col = col or c
             except OSError:
@@ -241,6 +287,7 @@ def fetch(D):
         print(f'MELDEN: seit {(now - last) / 36e5:.0f} Stunden kein Account erreichbar')
     known = {p['id'] for p in P['posts']}
     media(D, new.values(), P)
+    same = twins(D, new.values(), P) if new else {}
     for a in acc.values():  # Profilbild neuer Leaker
         f = next((p['avatar'] for p in new.values() if p['handle'] == a['handle'] and p.get('avatar')), None)
         if f and not a.get('avatar'):
@@ -252,6 +299,8 @@ def fetch(D):
     print(f'\n{len(posts)} neue Beiträge')
     for p in posts:
         print(f"\n[{p['id']}] @{p['handle']}" + (f" (repostet von {', '.join(p['rt'])})" if p.get('rt') else '') + f" · {len(p['pics'])} Bilder\n{p['text']}")
+        if same.get(p['id']):
+            print('   ZEIGT DASSELBE BILD WIE:', ', '.join(same[p['id']]))
         if p.get('q'):
             q = p['q']
             print(f"   ZITIERT @{q['handle']}" + (' (schon auf der Seite)' if q['id'] in known else '') + f" · {len(q['pics'])} Bilder: {q['text']}")
@@ -290,7 +339,7 @@ def finish(D):
             P.setdefault('drop', []).append(p['id'])
         elif p['id'] in de and p['id'] not in had:
             d = de[p['id']]
-            p.update(t=str(d.get('t', ''))[:140], k=[str(k)[:40] for k in d.get('k', [])][:4])
+            p.update(t=re.sub(r'(?<![.…])\.$', '', str(d.get('t', '')).strip())[:140], k=[str(k)[:40] for k in d.get('k', [])][:4])
             g = d.get('g') or []
             p['g'] = [str(x) for x in (g if isinstance(g, list) else [g])]
             fresh.append(p)
