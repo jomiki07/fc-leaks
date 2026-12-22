@@ -166,7 +166,8 @@ nav button{position:relative;flex:1 1 0;border-radius:99px;display:grid;place-co
 nav svg{width:21px;height:21px;fill:currentColor;stroke-width:1}nav button:active svg{transform:scale(.88)}nav svg,#go svg{transition:transform .5s var(--spring)}
 nav [aria-current=page],#go[aria-current=page]{color:var(--hot)}
 nav .thumb{left:4px;width:calc((100% - 8px)/5)}@media(max-width:350px){nav button{font-size:9.5px}}
-#nav{touch-action:none}nav .lift{transition:transform .13s cubic-bezier(.2,.8,.3,1),scale .3s var(--spring),box-shadow .3s!important;scale:1 1.22;transform-origin:50% 50%;box-shadow:inset 0 0 0 .5px var(--rim),0 5px 16px #0000003d}nav .near{color:var(--hot)}nav .near svg{transform:scale(1.14)}nav:has(.lift) [aria-current=page]:not(.near){color:inherit}
+#nav,#nav button{touch-action:none}nav .thumb{will-change:transform}nav .thumb::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 .5px var(--rim),0 5px 16px #0000003d;opacity:0;transition:opacity .22s}.lift .thumb::after{opacity:1}
+nav .near{color:var(--hot)}nav .near svg{transform:scale(1.12)}.lift [aria-current=page]:not(.near){color:inherit}.lift button:active svg{transform:none}.lift button.near svg{transform:scale(1.12)}.lift::before{display:none}
 #go{width:56px;height:56px;border-radius:50%;display:grid;place-items:center}#go svg{width:23px;height:23px;stroke-width:2.3}#go:active svg{transform:scale(.88)}
 .min #nav{opacity:0;visibility:hidden;transform:scale(.72)}.min #mini{opacity:1;visibility:visible;transform:none}.min #go{transform:scale(.857)}
 #dock{align-items:flex-end}
@@ -332,7 +333,7 @@ const drawHero=()=>{if(same('hero',ver,today(),ids(neu)))return;const hero=leaks
  for(const m of $('hero').querySelectorAll('img.pic')){const f=()=>{const k=new Image;k.src=m.dataset.m;k.decode().then(()=>later(()=>m.isConnected&&soft(m.previousElementSibling.firstChild,k,{dark:.5,flip:1})),()=>{})};m.complete&&m.naturalWidth?f():m.onload=f}
  const row=$('hero').querySelector('.hero');if(row){row.scrollLeft=hx;let at=-1;row.onscroll=()=>{const i=Math.round(row.scrollLeft/((row.firstElementChild?.offsetWidth||1)+10));if(i!==at){at=i;tint()}}}};
 // Die Trend-Karten sind auf dem iPhone breiter als das mittlere Bild: was wirklich zu sehen ist, wird in Ruhe durch das große ersetzt
-const lupe=new IntersectionObserver(es=>{for(const e of es){const m=e.target;clearTimeout(m.wait);if(e.isIntersecting)m.wait=setTimeout(()=>{const x=leaks.find(l=>l.id===m.closest('button')?.dataset.open)?.all[0];if(!x||!m.isConnected||navigator.connection?.saveData)return;lupe.unobserve(m);const n=new Image;n.src=x.f;n.decode().then(()=>{const swap=()=>cur?setTimeout(swap,600):m.isConnected&&(m.onload=null,m.src=x.f);swap()},()=>{})},500)}},{threshold:.6}),crisp=()=>{lupe.disconnect();if(devicePixelRatio>1.5)for(const m of $('trends').querySelectorAll('.stage img'))lupe.observe(m)};
+const lupe=new IntersectionObserver(es=>{for(const e of es){const m=e.target;clearTimeout(m.wait);if(e.isIntersecting)m.wait=setTimeout(()=>{const x=leaks.find(l=>l.id===m.closest('button')?.dataset.open)?.all[0];if(!x||!m.isConnected||navigator.connection?.saveData)return;lupe.unobserve(m);const n=new Image;n.src=x.f;n.decode().then(()=>{const swap=()=>{if(cur)return setTimeout(swap,600);if(!m.isConnected)return;n.alt='';if(m.width){n.width=x.w;n.height=x.h}m.after(n);setTimeout(()=>{if(m.isConnected&&!cur)m.remove();else n.remove()},250)};swap()},()=>{})},500)}},{threshold:.6}),crisp=()=>{lupe.disconnect();if(devicePixelRatio>1.5)for(const m of $('trends').querySelectorAll('.stage img'))lupe.observe(m)};
 // Hintergrundfarbe folgt der vordersten Karte
 const tint=()=>{const row=view==='start'&&$('hero').querySelector('.hero'),b=row&&row.children[Math.min(row.children.length-1,Math.round(row.scrollLeft/((row.firstElementChild?.offsetWidth||1)+10)))],p=b?leaks.find(l=>l.id===b.dataset.open):mineOf().find(p=>p.pics.length);ambient(p?.all[0]?.m)};
 const counts=ps=>`${ps.length===1?'1 Leak':ps.length+' Leaks'}${nn(ps,' · ')}`,themed=t=>leaks.filter(p=>TOPICS[t].test(hay(p)));
@@ -379,11 +380,13 @@ const box=$('box'),sheet=$('sheet'),dim=$('dim'),sl=$('slides'),flyer=$('fly'),f
 const mix=(a,b,p)=>a+(b-a)*p,clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),put=(parts,x)=>{for(const[e,f]of parts)Object.assign(e.style,f(x))};
 // Feder mit Anfangstempo: Der Verlauf wird vorab berechnet und läuft dann ohne JavaScript, deshalb ruckelt nichts.
 // Bis zum ersten Bild gilt die Startlage, sonst blitzt in Safari kurz das Ziel auf. stop() hält an und liefert den Stand, damit der Finger eine laufende Bewegung übernehmen kann
-const settle=(from,to,v,parts,done,{e=.4,cut=0}={})=>{if(calm.matches){put(parts,to);done?.();return null}put(parts,from);
- const xs=[from],K=330,C=33,side=Math.sign(to-from),end=Math.abs(to-from)*.015;let x=from,s=v*1000;
+const settle=(from,to,v,parts,done,{e=.4,cut=0,K=330,C=33,at}={})=>{if(calm.matches){at?.[1]();put(parts,to);done?.();return null}put(parts,from);
+ const xs=[from],side=Math.sign(to-from),end=Math.abs(to-from)*(cut<1?cut:.015);let x=from,s=v*1000;
  for(let i=0;i<90;i++){for(let j=0;j<4;j++){s+=(-K*(x-to)-C*s)/240;x+=s/240}if(cut?(to-x)*side<=end:Math.abs(x-to)<e&&Math.abs(s)<e*25)break;xs.push(x)}
  xs.push(to);const T=1000/60,as=parts.map(([el,f])=>el.animate(xs.map(f),{duration:(xs.length-1)*T,fill:'both'}));let over=false;
- const fin=()=>{if(over)return;over=true;put(parts,to);as.forEach(a=>a.cancel());done?.()};as[0].onfinish=fin;
+ // at = [Stelle, Aufgabe]: wird ausgeführt, sobald die Bewegung dort vorbeikommt
+ if(at){const[p,f]=at;let ran=false;at=()=>{if(!ran){ran=true;f()}};setTimeout(at,Math.max(0,xs.findIndex(x=>(x-p)*side>=0))*T)}
+ const fin=()=>{if(over)return;over=true;at?.();put(parts,to);as.forEach(a=>a.cancel());done?.()};as[0].onfinish=fin;
  return{stop(){const q=(+as[0].currentTime||0)/T,i=Math.floor(q),x=i>=xs.length-1?to:mix(xs[i],xs[i+1],q-i);over=true;put(parts,x);as.forEach(a=>a.cancel());return x},finish:fin}};
 const speed=h=>{const b=h[h.length-1],a=h.find(s=>b&&b[0]-s[0]<90)||b;return b&&performance.now()-b[0]<70&&b[0]>a[0]?[(b[1]-a[1])/(b[0]-a[0]),(b[2]-a[2])/(b[0]-a[0])]:[0,0]};
 
@@ -398,7 +401,7 @@ const tell=()=>{const[o,...more]=mine(),flat=!cur.all.length,early=multi()&&cur.
 const info=()=>{const c=cur,flat=!c.all.length,m=multi();box.classList.toggle('many',m);$('cast').innerHTML=m&&!flat?cast():'';
  $('info').innerHTML=(flat?`<i class="grab"></i>${m?`<div class="top"><div class="cast row">${cast()}</div>${shutter()}</div>`:`<div class="hd">${av(c.handle)}<span><b>${esc(c.name)}</b><small>@${esc(c.handle)} · ${esc(new Date(c.ts).toLocaleDateString('de-DE',{day:'numeric',month:'long'}))}, ${esc(time(c.ts))}</small></span>${shutter()}</div>`}`:'')+`<div id="tell"></div><div class="a"><a class="go" target="_blank" rel="noopener">Auf X öffnen</a>${save(c)}</div>`;tell()};
 const label=i=>{const n=cur.pics.length;return[n>1&&`${i+1} von ${n}`,multi()&&mine()[0].name,cur.pics[i]?.by].filter(Boolean).join(' · ')};
-const sharp=(m,x)=>{if(!m||m.dataset.f)return;m.dataset.f=1;const n=new Image;n.src=x.f;n.decode().then(()=>{if(m.isConnected)m.src=x.f},()=>{delete m.dataset.f})},near=(i,f)=>{for(const j of[i,i+1,i-1])if(cur?.pics[j])sharp(f(j),cur.pics[j])};
+const sharp=(m,x)=>{if(!m||m.dataset.f)return;m.dataset.f=1;const n=new Image;n.src=x.f;n.decode().then(()=>{if(!m.isConnected)return;m.style.background=`url(${x.s}) center/100% 100%`;m.src=x.f},()=>{delete m.dataset.f})},near=(i,f)=>{for(const j of[i,i+1,i-1])if(cur?.pics[j])sharp(f(j),cur.pics[j])};
 const count=()=>{const n=cur.pics.length,i=at();if(i===idx)return;idx=i;if(!flight&&!busy)near(i,shot);[...$('dots').children].forEach((d,j)=>d.classList.toggle('on',j===i));$('num').textContent=label(i);if(n&&cur.ps[cur.pics[i]?.n])$('info').querySelector('.go').href=url(cur.ps[cur.pics[i].n]);$('prev').style.visibility=i>0?'':'hidden';$('next').style.visibility=i<n-1?'':'hidden'};
 const find=id=>{const p=leaks.find(p=>p.id===id)||keep[id]&&kept(keep[id]);return p&&{...p}};
 const fit=()=>{const W=sl.clientWidth-(innerWidth>700?120:20),H=sl.clientHeight;cur?.pics.forEach((x,i)=>{const w=+x.w||1000,h=+x.h||1200,k=Math.min(W/w,H/h),m=shot(i);if(m){m.style.width=w*k+'px';m.style.height=h*k+'px'}})};
@@ -406,7 +409,8 @@ const seen=e=>{const r=e?.getBoundingClientRect();return r&&r.width&&r.bottom>0&
 const low=()=>isPlain()?sheet.offsetHeight-$('info').offsetTop+30:innerHeight;
 const pull=()=>{const h=low(),k=isPlain()?0:.1;return[[sheet,y=>({transform:`translate3d(0,${y}px,0) scale(${1-clamp(y/h,0,1)*k})`})],[dim,y=>({opacity:1-clamp(y/h,0,1)})]]};
 
-// Bild fliegt aus der Liste in den geöffneten Leak und wieder zurück
+// Bild fliegt aus der Liste in den geöffneten Leak und wieder zurück. Auf dem Rückweg liegt das kleine Bild schon fertig darunter,
+// bevor das fliegende verblasst: Safari braucht dafür ein paar Bilder, sonst ist die Karte kurz leer
 const fly=(img,pic,out,v,done,p0=out?0:1)=>{const b=img.getBoundingClientRect(),r=pic.getBoundingClientRect(),[ox,oy]=getComputedStyle(pic).objectPosition.split(' ').map(x=>parseFloat(x)/100),s=Math.max(r.width/b.width,r.height/b.height),w=r.width/s,h=r.height/s,l=(b.width-w)*ox,t=(b.height-h)*oy,
  A={x:b.left,y:b.top,s:1},C={x:r.left-l*s,y:r.top-t*s,s},rad=parseFloat(getComputedStyle(pic).borderRadius)||parseFloat(getComputedStyle(pic.closest('.th,button')).borderRadius)||0,im=flyer.firstChild;
  im.style.background=`url(${pic.src}) center/100% 100%`;im.src=img.src;for(const e of[flyer,im]){e.style.width=b.width+'px';e.style.height=b.height+'px'}flyer.hidden=false;img.style.visibility='hidden';
@@ -414,7 +418,7 @@ const fly=(img,pic,out,v,done,p0=out?0:1)=>{const b=img.getBoundingClientRect(),
  frame=p=>{const{X,Y,sx,sy}=at(p);return{transform:`translate3d(${X}px,${Y}px,0) scale(${sx},${sy})`}},
  inner=p=>{const{X,Y,sx,sy}=at(p),z=mix(1,s,p);return{transform:`translate3d(${(mix(A.x,C.x,p)-X)/sx}px,${(mix(A.y,C.y,p)-Y)/sy}px,0) scale(${z/sx},${z/sy})`}},
  round=p=>{const{sx,sy}=at(p),q=Math.max(0,mix(18,rad,p));return{borderRadius:`${q/sx}px/${q/sy}px`}};
- return settle(p0,out?1:0,out?clamp(v/((C.y-A.y)||1),-.004,.012):0,[[flyer,frame],[im,inner],[flyer,round]],()=>{flight=null;done()},{e:.002,cut:out})};
+ return settle(p0,out?1:0,out?clamp(v/((C.y-A.y)||1),-.004,.012):0,[[flyer,frame],[im,inner],[flyer,round],...(out?[[flyer,p=>({opacity:clamp((.995-p)/.015,0,1)})]]:[])],()=>{flight=null;done()},out?{cut:.005,K:440,C:39,at:[.7,()=>{pic.style.opacity=''}]}:{e:.002})};
 const fade=(e,a,b,ms)=>{if(calm.matches){e.style.opacity=b;return}e.style.opacity=a;const n=e.animate({opacity:[a,b]},{duration:ms,easing:'ease-out',fill:'both'});n.onfinish=()=>{e.style.opacity=b;n.cancel()}};
 
 // Bilder des ausgewählten Beitrags einsetzen; ohne Bild steht dort nur ein Hinweis
@@ -526,12 +530,24 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(d.topic){topic=d.topic;const top=()=>$('f-neu').getBoundingClientRect().top+scrollY-62,far=scrollY>top();refilter();if(far||scrollY>top())scrollTo(0,Math.max(0,top()))}
 });
 
-// Finger über die Tableiste ziehen: Die Glaslinse hebt sich ab, folgt dem Finger und wählt beim Loslassen den Tab darunter
-{const nav=$('nav'),lens=nav.firstElementChild;let n=null;const tabs=()=>[...nav.querySelectorAll('button')],drop0=()=>{for(const b of tabs())b.classList.remove('near');lens.classList.remove('lift')};
-nav.addEventListener('touchstart',e=>{if(e.touches.length>1){end();return}n={x:e.touches[0].clientX,l:nav.getBoundingClientRect().left+4,w:(nav.clientWidth-8)/5,on:false}},{passive:true});
-nav.addEventListener('touchmove',e=>{if(!n)return;const x=e.touches[0].clientX;if(!n.on){if(Math.abs(x-n.x)<8)return;n.on=true;const m=new DOMMatrix(getComputedStyle(lens).transform);lens.run?.cancel();lens.style.width=n.w+'px';lens.style.transform=`translateX(${m.e}px)`;lens.style.opacity='';lens.offsetWidth;lens.classList.add('lift')}
- n.p=clamp(x-n.l-n.w/2,-6,n.w*4+6);lens.style.transform=`translateX(${n.p}px)`;const i=clamp(Math.round(n.p/n.w),0,4);if(i!==n.i){n.i=i;tabs().forEach((b,j)=>b.classList.toggle('near',j===i))}},{passive:true});
-const end=e=>{const o=n;n=null;if(!o?.on)return;if(e?.cancelable)e.preventDefault();drop0();lens.lens={l:o.p,w:o.w};const v=TABS[e?.type==='touchend'?o.i:-1]?.[0];if(v&&v!==view)nav.querySelector(`[data-view=${v}]`).click();else glide()};
+// Finger über die Tableiste ziehen: Die Glaslinse klebt ohne Verzögerung am Finger, nur ihr anfänglicher Abstand, das Abheben und die
+// Dehnung federn. Beim Loslassen läuft die Feder vorab berechnet weiter, der Tab wechselt erst danach, damit nichts stockt
+{const nav=$('nav'),lens=nav.firstElementChild;let n=null,raf=0;
+const form=(x,up,st,w,h)=>{const a=1+.05*up+st,b=1+.2*up-st*.5;return`translate3d(${x+w*(1-a)/2}px,${h*(1-b)/2}px,0) scale(${a},${b})`};
+const near=i=>{if(i===n.i)return;n.i=i;n.tabs.forEach((b,j)=>b.classList.toggle('near',j===i))};
+const tick=t=>{if(!n?.on)return;const dt=Math.min(32,t-(n.t||t-16));n.t=t;for(let q=0;q<dt;q+=4){n.gv+=(-420*n.gap-41*n.gv)*.004;n.gap+=n.gv*.004;n.uv+=(520*(1-n.up)-32*n.uv)*.004;n.up+=n.uv*.004}
+ const x=clamp(n.x-n.l-n.w/2,-5,n.w*4+5),v=(x-n.px)/Math.max(8,dt);n.px=x;n.st+=(Math.min(.22,Math.abs(v)*.13)-n.st)*(1-Math.exp(-dt/55));n.at=x+n.gap;n.v=n.v*.3+v*.7;
+ lens.style.transform=form(n.at,n.up,n.st,n.w,n.h);near(clamp(Math.round(x/n.w),0,4));raf=requestAnimationFrame(tick)};
+const lay=()=>{n.at=clamp(n.x-n.l-n.w/2,-5,n.w*4+5)+n.gap;lens.style.transform=form(n.at,n.up,n.st,n.w,n.h)};
+const lift=()=>{const m=new DOMMatrix(getComputedStyle(lens).transform),w=n.w;lens.run?.cancel();lens.style.width=w+'px';lens.style.opacity='';n.on=true;n.at=m.e+w*(m.a-1)/2;n.h=lens.clientHeight;n.px=clamp(n.x-n.l-w/2,-5,w*4+5);n.gap=m.e+w*(m.a-1)/2-n.px;n.gv=n.uv=n.up=n.st=n.v=0;n.i=-1;nav.classList.add('lift');raf=requestAnimationFrame(tick)};
+nav.addEventListener('touchstart',e=>{if(n||e.touches.length>1)return;const t=e.touches[0];n={x:t.clientX,x0:t.clientX,l:nav.getBoundingClientRect().left+4,w:(nav.clientWidth-8)/5,on:false,tabs:[...nav.querySelectorAll('button')]}},{passive:true});
+nav.addEventListener('touchmove',e=>{if(!n)return;if(e.cancelable)e.preventDefault();n.x=e.touches[0].clientX;if(n.on)lay();else if(Math.abs(n.x-n.x0)>5)lift()},{passive:false});
+const end=e=>{const o=n;if(!o||e.touches.length)return;n=null;if(!o.on)return;cancelAnimationFrame(raf);if(e.cancelable)e.preventDefault();
+ const i=e.type==='touchend'?o.i:-1,v=i<0?view:TABS[i][0],k=TABS.findIndex(t=>t[0]===v),to=Math.min(k,4)*o.w,f=[];let x=o.at,s=clamp(o.v*500,-450,450),up=o.up,us=o.uv,st=o.st;
+ for(let q=0;q<70;q++){f.push({transform:form(x,up,st,o.w,o.h)});for(let j=0;j<4;j++){s+=(-300*(x-to)-28*s)/240;x+=s/240;us+=(-340*up-27*us)/240;up+=us/240}st*=.8;if(Math.abs(x-to)<.2&&Math.abs(s)<5&&Math.abs(up)<.004&&Math.abs(us)<.05)break}
+ lens.lens={l:to,w:o.w};lens.style.transform=`translateX(${to}px)`;f.push({transform:form(to,0,0,o.w,o.h)});if(!calm.matches)lens.run=lens.animate(f,{duration:(f.length-1)*1000/60});
+ const fin=()=>{nav.classList.remove('lift');for(const b of o.tabs)b.classList.remove('near')};
+ requestAnimationFrame(()=>setTimeout(()=>{if(v!==view&&!cur)nav.querySelector(`[data-view=${v}]`).click();else if(k>4)lens.style.opacity=0;if(!n)fin()},0))};
 nav.addEventListener('touchend',end,{passive:false});nav.addEventListener('touchcancel',end,{passive:true})}
 
 let wait;$('q').oninput=()=>{clearTimeout(wait);wait=setTimeout(()=>posts.length&&draw(),120)};
