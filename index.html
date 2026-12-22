@@ -21,7 +21,7 @@ button,input{font:inherit;letter-spacing:inherit;color:inherit}button{border:0;b
 /* Fokusrahmen nur bei Tastaturbedienung: Safari zeigt ihn sonst auch nach dem Schließen eines Leaks per Finger */
 :focus{outline:none}.keys :focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 h1,h2,h3{margin:0;letter-spacing:-.022em;text-wrap:balance}
-[hidden]{display:none!important}
+[hidden]{display:none!important}button img,.th img{-webkit-touch-callout:none;-webkit-user-drag:none}
 .wrap{position:relative;max-width:1180px;margin:auto;padding-left:max(var(--gap),env(safe-area-inset-left,0px));padding-right:max(var(--gap),env(safe-area-inset-right,0px))}
 .top{padding-top:12px;display:flex;align-items:baseline;justify-content:space-between;gap:14px}h1{font-size:27px;line-height:1.1;font-weight:780;flex:none}
 #state{margin:0;color:var(--dim);font-size:13px;font-weight:500;text-align:right}
@@ -166,6 +166,7 @@ nav button{position:relative;flex:1 1 0;border-radius:99px;display:grid;place-co
 nav svg{width:21px;height:21px;fill:currentColor;stroke-width:1}nav button:active svg{transform:scale(.88)}nav svg,#go svg{transition:transform .5s var(--spring)}
 nav [aria-current=page],#go[aria-current=page]{color:var(--hot)}
 nav .thumb{left:4px;width:calc((100% - 8px)/5)}@media(max-width:350px){nav button{font-size:9.5px}}
+#nav{touch-action:none}nav .lift{transition:transform .13s cubic-bezier(.2,.8,.3,1),scale .3s var(--spring),box-shadow .3s!important;scale:1 1.22;transform-origin:50% 50%;box-shadow:inset 0 0 0 .5px var(--rim),0 5px 16px #0000003d}nav .near{color:var(--hot)}nav .near svg{transform:scale(1.14)}nav:has(.lift) [aria-current=page]:not(.near){color:inherit}
 #go{width:56px;height:56px;border-radius:50%;display:grid;place-items:center}#go svg{width:23px;height:23px;stroke-width:2.3}#go:active svg{transform:scale(.88)}
 .min #nav{opacity:0;visibility:hidden;transform:scale(.72)}.min #mini{opacity:1;visibility:visible;transform:none}.min #go{transform:scale(.857)}
 #dock{align-items:flex-end}
@@ -236,7 +237,9 @@ dialog .bar{display:flex;align-items:center;justify-content:space-between;paddin
 <dialog id="box" aria-label="Geöffneter Leak"><div id="dim"></div><div id="sheet" tabindex="-1" autofocus><canvas id="back"></canvas><div class="bar"><button class="ic glass" id="close" aria-label="Schließen"><svg><use href="#i-x"/></svg></button><span id="num"></span><div id="cast" class="cast row" role="group" aria-label="Leaker"></div><span style="display:flex;gap:8px;min-width:44px"><button class="ic step glass" id="prev" aria-label="Vorheriges Bild"><svg><use href="#i-prev"/></svg></button><button class="ic step glass" id="next" aria-label="Nächstes Bild"><svg><use href="#i-next"/></svg></button></span></div><div class="row" id="slides"></div><div id="dots" aria-hidden="true"></div><div class="info glass" id="info"></div></div><div id="fly" hidden><img alt=""></div><div id="full" hidden><div id="fbg"></div><div id="reel"></div><button class="ic" id="fclose" aria-label="Vollbild schließen"><svg><use href="#i-x"/></svg></button><span id="fnum"></span></div></dialog>
 <script>
 {
-const load=()=>fetch('posts.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}),data=load();data.catch(()=>{});
+const load=()=>fetch('posts.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}),net=load();net.catch(()=>{});
+// Das Netz bekommt kurz Vorsprung, danach erscheint der zuletzt gespeicherte Stand, Neues kommt nach
+const kept0=new Promise((ok,no)=>setTimeout(()=>'caches'in self?caches.match(new URL('posts.json',location)).then(r=>r?r.json():Promise.reject()).then(ok,no):no(),350)),data=Promise.any([net,kept0]);data.catch(()=>{});
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),ico=n=>`<svg aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const fold=s=>s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const TOPICS={'Alles':null,'Neu':null,'Im Trend':null,'SBCs':/\bSBC/i,'Promos':/wildcard|\bWW\b|team [12]\b|promo|TOTY|TOTW|future stars|birthday|OTW|star performer/i,'Icons & Heroes':/icon|hero\b|heroes/i,'Evos & Objectives':/objective|\bobjs?\b|\bevo/i};
@@ -328,6 +331,8 @@ const drawHero=()=>{if(same('hero',ver,today(),ids(neu)))return;const hero=leaks
  $('hero').innerHTML=!hero.length?`<div class="hdr"><h2>Neue Leaks</h2></div><button class="none" data-topic="Alles"><span><b>Keine neuen Leaks</b><small>Du hast alles gesehen.</small></span><span class="more">Zu den Leaks${ico('next')}</span></button>`:`<div class="hdr"><h2>Neue Leaks <span class="pill">${neu.size}</span></h2><button class="more" data-topic="Neu">Alle ansehen${ico('next')}</button></div><div class="row edge hero" tabindex="0" aria-label="Neue Leaks">${hero.map(heroCard).join('')}</div>`;
  for(const m of $('hero').querySelectorAll('img.pic')){const f=()=>{const k=new Image;k.src=m.dataset.m;k.decode().then(()=>later(()=>m.isConnected&&soft(m.previousElementSibling.firstChild,k,{dark:.5,flip:1})),()=>{})};m.complete&&m.naturalWidth?f():m.onload=f}
  const row=$('hero').querySelector('.hero');if(row){row.scrollLeft=hx;let at=-1;row.onscroll=()=>{const i=Math.round(row.scrollLeft/((row.firstElementChild?.offsetWidth||1)+10));if(i!==at){at=i;tint()}}}};
+// Die Trend-Karten sind auf dem iPhone breiter als das mittlere Bild: was wirklich zu sehen ist, wird in Ruhe durch das große ersetzt
+const lupe=new IntersectionObserver(es=>{for(const e of es){const m=e.target;clearTimeout(m.wait);if(e.isIntersecting)m.wait=setTimeout(()=>{const x=leaks.find(l=>l.id===m.closest('button')?.dataset.open)?.all[0];if(!x||!m.isConnected||navigator.connection?.saveData)return;lupe.unobserve(m);const n=new Image;n.src=x.f;n.decode().then(()=>{const swap=()=>cur?setTimeout(swap,600):m.isConnected&&(m.onload=null,m.src=x.f);swap()},()=>{})},500)}},{threshold:.6}),crisp=()=>{lupe.disconnect();if(devicePixelRatio>1.5)for(const m of $('trends').querySelectorAll('.stage img'))lupe.observe(m)};
 // Hintergrundfarbe folgt der vordersten Karte
 const tint=()=>{const row=view==='start'&&$('hero').querySelector('.hero'),b=row&&row.children[Math.min(row.children.length-1,Math.round(row.scrollLeft/((row.firstElementChild?.offsetWidth||1)+10)))],p=b?leaks.find(l=>l.id===b.dataset.open):mineOf().find(p=>p.pics.length);ambient(p?.all[0]?.m)};
 const counts=ps=>`${ps.length===1?'1 Leak':ps.length+' Leaks'}${nn(ps,' · ')}`,themed=t=>leaks.filter(p=>TOPICS[t].test(hay(p)));
@@ -335,7 +340,7 @@ const drawStart=()=>{drawHero();
  if(!same('start',ver,today())){const tr=trends();$('trends').hidden=!tr.length;
 const x0=$('trends').querySelector('.tr')?.scrollLeft||0;
   $('trends').innerHTML=tr.length?`<div class="hdr"><h2>${ico('up')}Im Trend</h2><button class="more" data-topic="Im Trend">Alle ${tr.length}${ico('next')}</button></div><div class="row edge tr" tabindex="0" aria-label="Im Trend">${tr.slice(0,12).map((o,i)=>{const x=o.all[0];return`<button data-open="${o.id}" data-i="0"><span class="stage" style="background:${tone(o)}">${fresh(o)?'<em class="new">Neu</em>':''}${x?`<canvas></canvas><img src="${esc(x.s)}" data-m="${esc(x.m)}"${x.w?` width="${+x.w}" height="${+x.h}"`:''} alt="" decoding="async"${i>1?' loading="lazy"':''}>`:`<span class="say">${esc(plain(o.text))}</span>`}</span><span class="t"><b>${esc(head(o))}</b><small>${stack(o)}<span>${o.hs.length} Leaker · ${when(o.hot)}</span></small></span></button>`}).join('')}</div>`:'';
-  if(tr.length){$('trends').querySelector('.tr').scrollLeft=x0;for(const m of $('trends').querySelectorAll('.stage img')){const f=()=>{const k=new Image;k.src=m.dataset.m;k.decode().then(()=>later(()=>m.isConnected&&soft(m.previousElementSibling,k,{dark:.35})),()=>{})};m.complete&&m.naturalWidth?f():m.onload=f}}
+  if(tr.length){$('trends').querySelector('.tr').scrollLeft=x0;for(const m of $('trends').querySelectorAll('.stage img')){const f=()=>{const k=new Image;k.src=m.dataset.m;k.decode().then(()=>later(()=>m.isConnected&&soft(m.previousElementSibling,k,{dark:.35})),()=>{})};m.complete&&m.naturalWidth?f():m.onload=f}crisp()}
   const used=new Set;$('themes').innerHTML=`<div class="hdr"><h2>Themen</h2><button class="more" data-topic="Alles">Alle ${leaks.length} Leaks${ico('next')}</button></div><div class="tms">${Object.keys(TOPICS).filter(t=>TOPICS[t]).map(t=>{const ps=themed(t),x=ps.find(p=>p.pics.length&&!used.has(p.id)&&!p.k.some(k=>used.has(k)))||ps.find(p=>p.pics.length);if(x)[x.id,...x.k].forEach(k=>used.add(k));return`<button class="tm" data-topic="${esc(t)}"><span><b>${esc(t)}</b><small></small></span>${x?`<img src="${esc(x.all[0].m)}" alt="" loading="lazy" decoding="async">`:''}</button>`}).join('')}</div>`;}
  for(const b of $('themes').querySelectorAll('.tm')){const h=counts(themed(b.dataset.topic)),e=b.querySelector('small');if(e.innerHTML!==h)e.innerHTML=h}stale($('trends'))};
 // Quellen: je Leaker, was er geliefert hat und wann er zuletzt erreicht wurde.
@@ -402,14 +407,14 @@ const low=()=>isPlain()?sheet.offsetHeight-$('info').offsetTop+30:innerHeight;
 const pull=()=>{const h=low(),k=isPlain()?0:.1;return[[sheet,y=>({transform:`translate3d(0,${y}px,0) scale(${1-clamp(y/h,0,1)*k})`})],[dim,y=>({opacity:1-clamp(y/h,0,1)})]]};
 
 // Bild fliegt aus der Liste in den geöffneten Leak und wieder zurück
-const fly=(img,pic,out,v,done)=>{const b=img.getBoundingClientRect(),r=pic.getBoundingClientRect(),[ox,oy]=getComputedStyle(pic).objectPosition.split(' ').map(x=>parseFloat(x)/100),s=Math.max(r.width/b.width,r.height/b.height),w=r.width/s,h=r.height/s,l=(b.width-w)*ox,t=(b.height-h)*oy,
- A={x:b.left,y:b.top,s:1},C={x:r.left-l*s,y:r.top-t*s,s},rad=parseFloat(getComputedStyle(pic.closest('.th,button')).borderRadius)||0,im=flyer.firstChild;
+const fly=(img,pic,out,v,done,p0=out?0:1)=>{const b=img.getBoundingClientRect(),r=pic.getBoundingClientRect(),[ox,oy]=getComputedStyle(pic).objectPosition.split(' ').map(x=>parseFloat(x)/100),s=Math.max(r.width/b.width,r.height/b.height),w=r.width/s,h=r.height/s,l=(b.width-w)*ox,t=(b.height-h)*oy,
+ A={x:b.left,y:b.top,s:1},C={x:r.left-l*s,y:r.top-t*s,s},rad=parseFloat(getComputedStyle(pic).borderRadius)||parseFloat(getComputedStyle(pic.closest('.th,button')).borderRadius)||0,im=flyer.firstChild;
  im.style.background=`url(${pic.src}) center/100% 100%`;im.src=img.src;for(const e of[flyer,im]){e.style.width=b.width+'px';e.style.height=b.height+'px'}flyer.hidden=false;img.style.visibility='hidden';
  const at=p=>{const X=mix(b.left,r.left,p),Y=mix(b.top,r.top,p),sx=mix(b.width,r.width,p)/b.width,sy=mix(b.height,r.height,p)/b.height;return{X,Y,sx,sy}},
  frame=p=>{const{X,Y,sx,sy}=at(p);return{transform:`translate3d(${X}px,${Y}px,0) scale(${sx},${sy})`}},
  inner=p=>{const{X,Y,sx,sy}=at(p),z=mix(1,s,p);return{transform:`translate3d(${(mix(A.x,C.x,p)-X)/sx}px,${(mix(A.y,C.y,p)-Y)/sy}px,0) scale(${z/sx},${z/sy})`}},
  round=p=>{const{sx,sy}=at(p),q=Math.max(0,mix(18,rad,p));return{borderRadius:`${q/sx}px/${q/sy}px`}};
- return settle(out?0:1,out?1:0,out?clamp(v/((C.y-A.y)||1),-.004,.012):0,[[flyer,frame],[im,inner],[flyer,round]],()=>{flight=null;done()},{e:.002,cut:out})};
+ return settle(p0,out?1:0,out?clamp(v/((C.y-A.y)||1),-.004,.012):0,[[flyer,frame],[im,inner],[flyer,round]],()=>{flight=null;done()},{e:.002,cut:out})};
 const fade=(e,a,b,ms)=>{if(calm.matches){e.style.opacity=b;return}e.style.opacity=a;const n=e.animate({opacity:[a,b]},{duration:ms,easing:'ease-out',fill:'both'});n.onfinish=()=>{e.style.opacity=b;n.cancel()}};
 
 // Bilder des ausgewählten Beitrags einsetzen; ohne Bild steht dort nur ein Hinweis
@@ -424,20 +429,22 @@ const pick=h=>{if(!cur||busy||F||h===cur.h||!cur.hs.includes(h))return;flight?.f
  if(calm.matches)return;const now=el.offsetHeight,slide=(e,x)=>{e.getAnimations().forEach(a=>a.cancel());e.animate({opacity:[0,1],transform:[`translate3d(${d*x}px,0,0)`,'none']},{duration:420,easing:SPRING})};
  if(was!==now)el.grow=el.animate({height:[was+'px',now+'px']},{duration:420,easing:'cubic-bezier(.32,.72,0,1)'});slide($('tell'),16);if(!isPlain())slide(sl,28)};
 
+// Leiste und Textkarte kommen gestaffelt nach dem Bild herein und gehen beim Schließen zuerst, so liegen nie zwei Texte übereinander
+const trim=()=>[[box.querySelector('.bar'),-14],[$('info'),34],[$('dots'),0]],dress=on=>{if(calm.matches)return;for(const[e,y]of trim()){const o=on?0:+getComputedStyle(e).opacity;e.getAnimations().forEach(a=>a!==e.grow&&a.cancel());if(on){e.animate({opacity:[0,1]},{duration:200,delay:110,easing:'ease-out',fill:'backwards'});if(y)e.animate({transform:[`translate3d(0,${y}px,0)`,'none']},{duration:480,delay:50,easing:SPRING,fill:'backwards'})}else e.animate({opacity:[o,0]},{duration:90,easing:'ease-out',fill:'forwards'})}};
 function open(id,i,el){const p=find(id);if(!p||cur)return;const x0=p.all[i];p.h=p.ps[x0?.n||0].handle;p.pics=p.all.filter(x=>p.ps[x.n].handle===p.h);p.from=x0?.f;i=Math.max(0,p.pics.indexOf(x0));cur=p;see([id]);for(const e of document.querySelectorAll(`[data-open="${id}"]`))(e.closest('article')||e).querySelectorAll('.new,.tag').forEach(t=>t.remove());idx=-1;busy=false;dy=0;const n=p.all.length;
- src=el?.querySelector('.pic')||(el?.closest('article')||el)?.querySelector('.th img,:scope>img');
+ src=el?.querySelector('.pic')||(el?.closest('article')||el)?.querySelector('.th img,.stage img,:scope>img');
  box.classList.toggle('plain',!n);info();fill(i);
  document.documentElement.classList.add('lock');box.showModal();fit();sl.scrollLeft=i*sl.clientWidth;count();
  const from=n&&seen(src);
- if(from){put(pull(),0);fade(sheet,0,1,240);fade(dim,0,1,240);flight=fly(shot(i),from,0,0,()=>{shot(i).style.visibility='';flyer.hidden=true;near(i,shot)});from.style.opacity=0}
+ if(from){put(pull(),0);fade(sheet,0,1,220);fade(dim,0,1,220);dress(true);flight=fly(shot(i),from,0,0,()=>{shot(i).style.visibility='';flyer.hidden=true;near(i,shot)});from.style.opacity=0}
  else{// Safari zeichnet eine neue Fläche sonst erst, während sie schon fährt: zwei Bilder lang unsichtbar an ihrem Platz fertig zeichnen, dann losfahren
   const y=low();put(pull(),0);sheet.style.opacity=.01;dim.style.opacity=0;let t=0;const go=()=>{if(--t>-2){id2=requestAnimationFrame(go);return}sheet.style.opacity='';ani=settle(y,0,0,pull(),()=>ani=null)};let id2=requestAnimationFrame(go);
   ani={stop(){cancelAnimationFrame(id2);sheet.style.opacity='';return y}};if(n)near(i,shot)}}
-const shut=(v=0)=>{if(!cur||busy)return;flight?.finish();busy=true;const y=ani?ani.stop():dy;ani=null;put(pull(),y);
- const i=at(),back=!isPlain()&&cur.pics[i]?.f===cur.from&&seen(src);
- if(back){fade(sheet,+getComputedStyle(sheet).opacity,0,200);fade(dim,+getComputedStyle(dim).opacity,0,260);flight=fly(shot(i),back,1,v,()=>box.close())}
+const shut=(v=0)=>{if(!cur||busy)return;busy=true;const y=ani?ani.stop():dy;ani=null;put(pull(),y);
+ const i=at(),back=!isPlain()&&cur.pics[i]?.f===cur.from&&seen(src),p0=back&&flight?clamp(flight.stop(),0,1):0;if(!back)flight?.finish();
+ if(back){dress(false);fade(sheet,+getComputedStyle(sheet).opacity,0,200);fade(dim,+getComputedStyle(dim).opacity,0,260);flight=fly(shot(i),back,1,v,()=>box.close(),p0)}
  else{if(src)src.style.opacity='';settle(y,low(),v,pull(),()=>box.close(),{cut:1})}};
-box.onclose=()=>{if(!document.documentElement.classList.contains('keys'))document.activeElement?.blur();const done=view==='start'&&cur&&document.querySelector(`.hero>button[data-open="${cur.id}"]`);if(src)src.style.opacity='';cur=src=F=ani=null;busy=false;dy=0;document.documentElement.classList.remove('lock');sl.innerHTML=reel.innerHTML='';full.hidden=flyer.hidden=true;box.classList.remove('held');for(const e of[sheet,dim,flyer,flyer.firstChild]){e.getAnimations().forEach(a=>a.cancel());e.style.cssText=''}
+box.onclose=()=>{if(!document.documentElement.classList.contains('keys'))document.activeElement?.blur();const done=view==='start'&&cur&&document.querySelector(`.hero>button[data-open="${cur.id}"]`);if(src)src.style.opacity='';cur=src=F=ani=null;busy=false;dy=0;document.documentElement.classList.remove('lock');sl.innerHTML=reel.innerHTML='';full.hidden=flyer.hidden=true;box.classList.remove('held');for(const e of[sheet,dim,flyer,flyer.firstChild,...trim().map(t=>t[0])]){e.getAnimations().forEach(a=>a.cancel());e.style.cssText=''}
  if(done){const row=done.parentElement,next=()=>{if(view!=='start'||cur||!done.isConnected)return;recount();if(neu.size>11||!neu.size||calm.matches)return draw();
   const v=[...row.children].filter(e=>e!==done),x=v.map(e=>e.getBoundingClientRect().left);done.remove();sig.hero=[ver,today(),ids(neu)].join('|');draw();$('hero').querySelector('.pill').textContent=neu.size;v.forEach((e,i)=>{const d=x[i]-e.getBoundingClientRect().left;if(d)e.animate({transform:[`translateX(${d}px)`,'none']},{duration:480,easing:SPRING})})};
   if(calm.matches)next();else{done.style.opacity=0;done.animate({opacity:[1,0],transform:['none','scale(.9)']},{duration:200,easing:'ease-in'}).onfinish=next}}};
@@ -519,6 +526,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(d.topic){topic=d.topic;const top=()=>$('f-neu').getBoundingClientRect().top+scrollY-62,far=scrollY>top();refilter();if(far||scrollY>top())scrollTo(0,Math.max(0,top()))}
 });
 
+// Finger über die Tableiste ziehen: Die Glaslinse hebt sich ab, folgt dem Finger und wählt beim Loslassen den Tab darunter
+{const nav=$('nav'),lens=nav.firstElementChild;let n=null;const tabs=()=>[...nav.querySelectorAll('button')],drop0=()=>{for(const b of tabs())b.classList.remove('near');lens.classList.remove('lift')};
+nav.addEventListener('touchstart',e=>{if(e.touches.length>1){end();return}n={x:e.touches[0].clientX,l:nav.getBoundingClientRect().left+4,w:(nav.clientWidth-8)/5,on:false}},{passive:true});
+nav.addEventListener('touchmove',e=>{if(!n)return;const x=e.touches[0].clientX;if(!n.on){if(Math.abs(x-n.x)<8)return;n.on=true;const m=new DOMMatrix(getComputedStyle(lens).transform);lens.run?.cancel();lens.style.width=n.w+'px';lens.style.transform=`translateX(${m.e}px)`;lens.style.opacity='';lens.offsetWidth;lens.classList.add('lift')}
+ n.p=clamp(x-n.l-n.w/2,-6,n.w*4+6);lens.style.transform=`translateX(${n.p}px)`;const i=clamp(Math.round(n.p/n.w),0,4);if(i!==n.i){n.i=i;tabs().forEach((b,j)=>b.classList.toggle('near',j===i))}},{passive:true});
+const end=e=>{const o=n;n=null;if(!o?.on)return;if(e?.cancelable)e.preventDefault();drop0();lens.lens={l:o.p,w:o.w};const v=TABS[e?.type==='touchend'?o.i:-1]?.[0];if(v&&v!==view)nav.querySelector(`[data-view=${v}]`).click();else glide()};
+nav.addEventListener('touchend',end,{passive:false});nav.addEventListener('touchcancel',end,{passive:true})}
+
 let wait;$('q').oninput=()=>{clearTimeout(wait);wait=setTimeout(()=>posts.length&&draw(),120)};
 addEventListener('resize',()=>{clearTimeout(wait);wait=setTimeout(()=>{if(posts.length)draw(true);if(cur){fit();sl.scrollLeft=Math.max(0,idx)*sl.clientWidth;if(F&&!F.shut)build(F.i)}},120)});
 let ly=0,run=0;addEventListener('scroll',()=>{const y=Math.max(0,scrollY),d=y-ly;ly=y;run=Math.sign(d)===Math.sign(run)?run+d:d;const c=document.body.classList;c.toggle('far',y>150);if(run>50&&y>320&&view!=='suche')c.add('min');else if(run<-24||y<80)c.remove('min')},{passive:true});
@@ -528,13 +543,14 @@ const keys=on=>document.documentElement.classList.toggle('keys',on);
 addEventListener('keydown',e=>{if(e.key==='Tab'||e.key.startsWith('Arrow'))keys(true)},true);for(const t of['pointerdown','touchstart'])addEventListener(t,()=>keys(false),{capture:true,passive:true});
 // Licht unter dem Finger
 addEventListener('pointerdown',e=>{const g=e.target.closest?.('.glass');if(!g)return;const r=g.getBoundingClientRect();g.style.setProperty('--x',e.clientX-r.left+'px');g.style.setProperty('--y',e.clientY-r.top+'px')},{passive:true});
-let left=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)left=Date.now();else if(left&&Date.now()-left>6e4&&posts.length&&!cur)draw(true)});
+let left=0,newer=false;if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='neu')newer=true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)left=Date.now();else if(newer&&!cur&&left&&Date.now()-left>6e4)location.reload();else if(left&&Date.now()-left>6e4&&posts.length&&!cur)draw(true)});
 setInterval(()=>{if(!document.hidden&&posts.length&&!cur){ticks($('p-'+view));state()}},3e4);
 // Beim Berühren schon das größere Bild anfordern
 document.addEventListener('pointerdown',e=>{const b=e.target.closest?.('[data-open]'),x=b&&leaks.find(l=>l.id===b.dataset.open)?.all[+b.dataset.i||0];if(x)new Image().src=x.s},{passive:true});
 // Daten übernehmen; o = bisherige Ansicht, wenn während der Nutzung neue Leaks kommen
 const take=(d,o)=>{const ok=/^img\/[\w.-]+$/,clean=p=>({...p,avatar:ok.test(p.avatar)?p.avatar:'',pics:(p.pics||[]).filter(x=>ok.test(x.f)&&ok.test(x.s)).map(x=>ok.test(x.m)?x:{...x,m:x.s})}),num=p=>p&&/^\d+$/.test(p.id);posts=d.posts.filter(num).map(p=>({...clean(p),k:Array.isArray(p.k)?p.k:[],g:(Array.isArray(p.g)?p.g:[]).filter(x=>/^\d+$/.test(x)),rt:Array.isArray(p.rt)?p.rt.filter(h=>h!==p.handle):[],q:num(p.q)?clean(p.q):null}));accs=d.accounts.filter(a=>!a.avatar||ok.test(a.avatar));faces={};for(const p of posts)for(const x of[p,p.q])if(x?.avatar)faces[x.handle]=x.avatar;for(const a of accs)if(a.avatar)faces[a.handle]=a.avatar;checked=d.checkedAt;posts.sort((a,b)=>b.ts-a.ts);ver++;group();keepSaved();mark(o);if(o)recount();draw(!!o?.y);if(o?.y){ly=o.y;scrollTo(0,o.y)}ahead()};
-data.then(d=>take(d)).catch(()=>{$('state').textContent='';for(const[v]of TABS)$('p-'+v).classList.toggle('off',v!=='start');$('p-start').innerHTML=empty('Leaks laden gerade nicht','Prüfe deine Internetverbindung. Sobald es geht, lädt die Seite von selbst.')});
+data.then(d=>{take(d);net.then(n=>{if(n.checkedAt>checked){waiting=n;renew()}},()=>{})},()=>{$('state').textContent='';$('hero').innerHTML=empty('Leaks laden gerade nicht','Prüfe deine Internetverbindung. Sobald es geht, lädt die Seite von selbst.')});
 // Beim Zurückkehren und alle fünf Minuten nach neuen Leaks sehen. Übernommen wird nur, wenn gerade kein Leak offen ist
 let asked=Date.now(),waiting=null;
 const renew=()=>{if(waiting&&!cur&&!document.hidden){const d=waiting;waiting=null;take(d,{y:scrollY,neu:[...neu],at:Date.now(),checked})}};
@@ -552,12 +568,12 @@ const tell=(t,m)=>{say.textContent=t;tip.querySelector('.ok path').setAttribute(
 const wait=ms=>new Promise(f=>setTimeout(f,ms));
 const refresh=async()=>{st='load';tip.classList.remove('ready');tip.classList.add('load');go(HOLD,true);let t='Alles aktuell',m='ok',fresh=false;
  try{const cut={signal:AbortSignal.timeout?.(12000)},[r,page]=await Promise.all([fetch('posts.json?'+Date.now(),{cache:'no-store',...cut}),fetch('./',{cache:'reload',...cut}).then(r=>r.ok?r.text():'').catch(()=>''),wait(750)]);if(!r.ok)throw 0;const x=await r.json();asked=Date.now();waiting=null;
-  if(x.checkedAt!==checked){const had=new Set(leaks.map(l=>l.id));take(x,{y:scrollY,neu:[...neu],at:Date.now(),checked});const n=leaks.filter(l=>!had.has(l.id)).length;if(n)t=n===1?'1 neuer Leak':n+' neue Leaks'}
+  if(cur)waiting=x;else if(x.checkedAt!==checked){const had=new Set(leaks.map(l=>l.id));take(x,{y:scrollY,neu:[...neu],at:Date.now(),checked});const n=leaks.filter(l=>!had.has(l.id)).length;if(n)t=n===1?'1 neuer Leak':n+' neue Leaks'}
   // Gibt es eine neue Fassung der App selbst, wird sie danach geladen
-  fresh=!!page&&!['style','script'].every(k=>page.includes(document.querySelector(k).textContent));if(fresh)t='App wird erneuert'}catch{t='Keine Verbindung';m='no'}
- tell(t,m);await wait(fresh?700:1150);if(fresh)return location.reload();
+  fresh=!!page&&!['style','script'].every(k=>page.includes(document.querySelector(k).textContent));if(fresh&&cur){newer=true;fresh=false}if(fresh)t='App wird erneuert'}catch{t='Keine Verbindung';m='no'}
+ tell(t,m);await wait(fresh?700:1150);if(fresh&&!cur)return location.reload();
  tip.classList.remove('wide');tip.style.transition='width .22s var(--ease)';tip.style.width='46px';say.style.opacity=0;run?.stop();st='out';go(0,false,clear)};
-const start=e=>{if(st==='load'||cur||box.open||e.touches.length>1||e.target.closest?.('input')){g=null;return}if(scrollY>0)return;const t=e.touches[0];g={x:t.clientX,y:t.clientY,on:false,from:0}},
+const start=e=>{if(st==='load'||cur||box.open||e.touches.length>1||e.target.closest?.('input,#dock')){g=null;return}if(scrollY>0)return;const t=e.touches[0];g={x:t.clientX,y:t.clientY,on:false,from:0}},
  move=e=>{if(!g)return;const t=e.touches[0],mx=t.clientX-g.x,my=t.clientY-g.y;
   if(!g.on){if(e.touches.length>1||scrollY>0||my<=0&&Math.abs(my)>2||Math.abs(mx)>Math.abs(my)){g=null;return}if(my<3){if(e.cancelable&&my>0)e.preventDefault();return}
    g.on=true;const x=run?run.stop():0;if(!x)clear();st='pull';g.y=t.clientY;g.from=x?-250*Math.log(1-Math.min(x,170)/190):0;tip.className='glass on';tip.style.width=tip.style.transition='';say.textContent='';say.style.opacity='';main.style.willChange='transform'}
