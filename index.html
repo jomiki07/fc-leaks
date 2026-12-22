@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' 'unsafe-inline';style-src 'unsafe-inline';img-src 'self' data: blob:;connect-src 'self';manifest-src 'self';worker-src 'self';base-uri 'none';form-action 'none'">
 <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme:dark)">
-<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="EA FC Leaks"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="EA FC Leaks"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="icon" type="image/png" href="icons/icon-192.png"><link rel="manifest" href="manifest.webmanifest">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#000,#fff);--dim:light-dark(#3c3c43b8,#ebebf5ad);--fill:light-dark(#7878801f,#7676803d);--line:light-dark(#3c3c4329,#54545899);--hot:light-dark(#d70f37,#ff4660);--gap:16px;
@@ -15,7 +15,7 @@
 @supports(transition-timing-function:linear(0,1)){:root{--spring:linear(0,.036 2.6%,.143 5.6%,.62 14.9%,.813 19.6%,.943 24.6%,1.018 30.2%,1.042 34.7%,1.046 40%,1.012 57%,1.001 72%,1)}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html{-webkit-text-size-adjust:100%;background:var(--bg)}html.lock{overflow:hidden}
+html{-webkit-text-size-adjust:100%;background:var(--bg);overscroll-behavior-y:contain}html.lock{overflow:hidden}
 body{margin:0;color:var(--ink);font:15px/1.38 var(--font);letter-spacing:-.012em;overflow-x:clip;padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(98px + env(safe-area-inset-bottom,0px));-webkit-font-smoothing:antialiased}
 button,input{font:inherit;letter-spacing:inherit;color:inherit}button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 /* Fokusrahmen nur bei Tastaturbedienung: Safari zeigt ihn sonst auch nach dem Schließen eines Leaks per Finger */
@@ -82,6 +82,20 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 .tr b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:18px;line-height:1.22;font-weight:680;letter-spacing:-.018em}
 .tr small{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;color:var(--dim)}.tr small>span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tr .stack .av{width:28px;height:28px;box-shadow:0 0 0 2px var(--card)}
 #trends .hdr{margin-top:8px}#trends h2{font-size:23px;font-weight:750;letter-spacing:-.022em}#trends h2 svg{width:24px;height:24px;color:var(--hot);stroke-width:2.6}
+/* Vom Home-Bildschirm gestartet: echtes Vollbild. iOS schreibt die Uhrzeit dort immer weiß, im hellen Design macht #lid sie lesbar */
+#lid{display:none;position:fixed;inset:0 0 auto;height:calc(env(safe-area-inset-top,0px) + 14px);z-index:6;pointer-events:none;background:linear-gradient(light-dark(#0000006b,#0000),light-dark(#00000038,#0000) 55%,transparent)}
+@media(display-mode:standalone){html{min-height:calc(100% + env(safe-area-inset-top,0px))}dialog{height:100vh;height:100lvh}#lid{display:block}}
+/* Ziehen zum Aktualisieren: ein Glastropfen löst sich unter der Notch, füllt sich und dehnt sich zur Meldung */
+#pull{position:fixed;z-index:5;top:calc(env(safe-area-inset-top,0px) + 10px);left:0;right:0;margin:auto;width:46px;height:46px;border-radius:99px;display:flex;align-items:center;overflow:hidden;opacity:0;visibility:hidden;pointer-events:none;transform-origin:50% 0}
+#pull.on{visibility:visible;will-change:transform,opacity}#pull.wide{transition:width .5s var(--spring)}
+#pull i{position:relative;flex:none;display:grid;place-items:center;width:46px;height:46px}#pull i svg{grid-area:1/1}
+#pull .ring{width:34px;height:34px;transform:rotate(-90deg);stroke-width:2.6}#pull .ring circle:first-child{stroke:var(--line)}#pull .ring circle:last-child{stroke:var(--hot);stroke-dasharray:1 1;stroke-dashoffset:calc(1 - var(--p,0))}
+#pull .bolt,#pull .ok{width:19px;height:19px}#pull .bolt{fill:currentColor;stroke:none;color:var(--dim);transition:color .2s,transform .45s var(--spring);transform:scale(.8)}#pull.ready .bolt{color:var(--hot);transform:scale(1.12)}
+#pull .ok{opacity:0;transform:scale(.3);color:var(--hot);stroke-width:3;transition:opacity .2s,transform .45s var(--spring)}
+#pull.load .ring{animation:turn .8s linear infinite}#pull.load .ring circle:last-child{stroke-dashoffset:.7}#pull.load .bolt{color:var(--hot);animation:beat .8s ease-in-out infinite alternate}
+#pull.done .ring,#pull.done .bolt{opacity:0;transition:opacity .15s}#pull.done .ok{opacity:1;transform:none}
+#pull b{flex:none;white-space:nowrap;font-size:15px;font-weight:650;padding-right:18px;margin-left:-3px;opacity:0;transition:opacity .25s .08s}#pull.done b{opacity:1}
+@keyframes turn{from{transform:rotate(-90deg)}to{transform:rotate(270deg)}}@keyframes beat{from{transform:scale(.86)}to{transform:scale(1.1)}}
 .stack{display:flex;padding-left:10px;flex:none}.stack .av{width:22px;height:22px;box-shadow:0 0 0 1.5px var(--bg);margin-left:-7px}.f .stack .av{width:18px;height:18px;box-shadow:0 0 0 1.5px var(--card)}.f .stack,.hero .stack,#info .stack{padding-left:7px}.f span.stack{flex:none}.hero p span.stack:not(.tag){overflow:visible}.hero .stack .av,#info .stack .av{box-shadow:none}#info .hd .stack{flex:none}#info .hd .stack .av{width:34px;height:34px;margin-left:-12px;box-shadow:0 0 0 2px var(--glass)}#info .hd .stack{padding-left:12px}
 
 /* Jede Ansicht bleibt fertig aufgebaut liegen, ein Tabwechsel schaltet nur um. .out ist die gehende Ansicht während der Überblendung */
@@ -195,7 +209,7 @@ dialog .bar{display:flex;align-items:center;justify-content:space-between;paddin
 @media(prefers-reduced-motion:reduce){*,::before,::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style></head><body>
 <svg hidden width="0" height="0"><symbol id="i-new" viewBox="0 0 24 24"><path d="M13 2 4.5 13.5H11L10 22l9-12h-6.5z"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M12 3.600 4 10.300V19a1.500 1.500 0 0 0 1.500 1.500H9.500V15h5v5.500h4A1.500 1.500 0 0 0 20 19v-8.700z"/></symbol><symbol id="i-pic" viewBox="0 0 24 24"><path d="M5.500 4h4A1.500 1.500 0 0 1 11 5.500v4A1.500 1.500 0 0 1 9.500 11h-4A1.500 1.500 0 0 1 4 9.500v-4A1.500 1.500 0 0 1 5.500 4zM14.500 4h4A1.500 1.500 0 0 1 20 5.500v4a1.500 1.500 0 0 1-1.500 1.500h-4A1.500 1.500 0 0 1 13 9.500v-4A1.500 1.500 0 0 1 14.500 4zM5.500 13h4a1.500 1.500 0 0 1 1.500 1.500v4A1.500 1.500 0 0 1 9.500 20h-4A1.500 1.500 0 0 1 4 18.500v-4A1.500 1.500 0 0 1 5.500 13zM14.500 13h4a1.500 1.500 0 0 1 1.500 1.500v4a1.500 1.500 0 0 1-1.500 1.500h-4a1.500 1.500 0 0 1-1.500-1.500v-4a1.500 1.500 0 0 1 1.500-1.500z"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M6.500 3.500h11V20.500L12 16.200 6.500 20.500z"/></symbol><symbol id="i-find" viewBox="0 0 24 24"><path d="M10.800 4a6.800 6.800 0 1 0 0 13.600 6.800 6.800 0 0 0 0-13.600zM16 16l4.500 4.500"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol><symbol id="i-out" viewBox="0 0 24 24"><path d="M8 16 17 7M9.500 7H17v7.500"/></symbol><symbol id="i-prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="m3.500 16.500 6-6 4 4 7-7.500M15 7h5.500v5.500"/></symbol><symbol id="i-rt" viewBox="0 0 24 24"><path d="m3.500 9 3.500-3.500L10.500 9M7 6v9a3 3 0 0 0 3 3h3M20.500 15 17 18.500 13.500 15M17 18V9a3 3 0 0 0-3-3h-3"/></symbol></svg>
-<div id="amb" aria-hidden="true"><canvas></canvas><canvas></canvas></div><div id="rim"></div><div id="foot"></div>
+<div id="amb" aria-hidden="true"><canvas></canvas><canvas></canvas></div><div id="rim"></div><div id="lid"></div><div id="pull" class="glass" role="status"><i><svg class="ring" viewBox="0 0 34 34"><circle cx="17" cy="17" r="14.500"/><circle cx="17" cy="17" r="14.500" pathLength="1"/></svg><svg class="bolt" viewBox="0 0 24 24"><use href="#i-new"/></svg><svg class="ok" viewBox="0 0 24 24"><path/></svg></i><b></b></div><div id="foot"></div>
 <main class="wrap">
 <header class="top"><h1 id="title">EA FC Leaks</h1><p id="state" aria-live="polite">Lade Leaks …</p></header>
 <div class="find glass" id="find" hidden><svg><use href="#i-find"/></svg><input id="q" type="search" placeholder="Spieler, Promo oder SBC" aria-label="Leaks durchsuchen" autocomplete="off" enterkeyhint="search"></div>
@@ -507,6 +521,32 @@ let asked=Date.now(),waiting=null;
 const renew=()=>{if(waiting&&!cur&&!document.hidden){const d=waiting;waiting=null;take(d,{y:scrollY,neu:[...neu],at:Date.now(),checked})}};
 const ask=()=>{if(document.hidden||Date.now()-asked<3e4)return;asked=Date.now();load().then(d=>{if(d.checkedAt!==checked){waiting=d;renew()}}).catch(()=>{})};
 document.addEventListener('visibilitychange',ask);addEventListener('online',()=>{asked=0;ask()});setInterval(()=>{if(Date.now()-asked>3e5||!posts.length)ask()},3e4);box.addEventListener('close',()=>setTimeout(renew,900));
+// Ziehen zum Aktualisieren. Verschoben werden nur main und der Tropfen, beides reine Transformationen
+{const main=document.querySelector('main'),tip=$('pull'),say=tip.querySelector('b'),NEED=84,HOLD=66,MARK={ok:'M5 12.500l4.500 4.500L19 7.500',no:'M12 6v7M12 17.500v.1'};let d=0,g=null,run=null,st='',wired=false;
+const look=d=>{const p=clamp(d/NEED,0,1),s=.25+.75*p,b=Math.sin(Math.PI*p);return{transform:`translate3d(0,${-26*(1-p)+Math.max(0,d-HOLD)*.32}px,0) scale(${s*(1-.2*b)},${s*(1+.24*b)})`,opacity:clamp(p*2.4-.2,0,1)}},still={transform:'none',opacity:1};
+const show=(x,held)=>{d=x;main.style.transform=x?`translate3d(0,${x}px,0)`:'';Object.assign(tip.style,held&&x<=HOLD?still:look(x))};
+const clear=()=>{tip.className='glass';tip.style.cssText='';say.textContent='';main.style.transform='';main.style.willChange='';d=0;st=''};
+// Federnd an eine Stelle laufen; held = der Tropfen bleibt dabei voll sichtbar stehen
+const go=(to,held,then)=>{const o=calm.matches?[d,to]:swing(d,to,held?230:260,held?22:32),ms=calm.matches?180:(o.length-1)*1000/60,A=[main.animate(o.map(x=>({transform:`translate3d(0,${x}px,0)`})),{duration:ms,fill:'both'}),tip.animate(o.map(x=>held?{...still,transform:`translate3d(0,${Math.max(0,x-HOLD)*.32}px,0)`}:look(x)),{duration:ms,fill:'both'})];
+ const end=()=>{for(const a of A)a.cancel();run=null};run={stop(){const i=clamp(Math.round((A[0].currentTime||0)/ms*(o.length-1)),0,o.length-1),x=Math.max(0,o[i]);A[0].onfinish=null;end();show(x);return x}};A[0].onfinish=()=>{show(to,held);end();then?.()}};
+const tell=(t,m)=>{say.textContent=t;tip.querySelector('.ok path').setAttribute('d',MARK[m]);tip.classList.remove('load','ready');tip.classList.add('done','wide');tip.style.width=46+say.offsetWidth-3+'px'};
+const wait=ms=>new Promise(f=>setTimeout(f,ms));
+const refresh=async()=>{st='load';tip.classList.remove('ready');tip.classList.add('load');go(HOLD,true);let t='Alles aktuell',m='ok',fresh=false;
+ try{const cut={signal:AbortSignal.timeout?.(12000)},[r,page]=await Promise.all([fetch('posts.json?'+Date.now(),{cache:'no-store',...cut}),fetch('./',{cache:'reload',...cut}).then(r=>r.ok?r.text():'').catch(()=>''),wait(750)]);if(!r.ok)throw 0;const x=await r.json();asked=Date.now();waiting=null;
+  if(x.checkedAt!==checked){const had=new Set(leaks.map(l=>l.id));take(x,{y:scrollY,neu:[...neu],at:Date.now(),checked});const n=leaks.filter(l=>!had.has(l.id)).length;if(n)t=n===1?'1 neuer Leak':n+' neue Leaks'}
+  // Gibt es eine neue Fassung der App selbst, wird sie danach geladen
+  fresh=!!page&&!['style','script'].every(k=>page.includes(document.querySelector(k).textContent));if(fresh)t='App wird erneuert'}catch{t='Keine Verbindung';m='no'}
+ tell(t,m);await wait(fresh?700:1150);if(fresh)return location.reload();
+ tip.classList.remove('wide');tip.style.transition='width .22s var(--ease)';tip.style.width='46px';say.style.opacity=0;run?.stop();st='out';go(0,false,clear)};
+const start=e=>{if(st==='load'||cur||box.open||e.touches.length>1||e.target.closest?.('input')){g=null;return}if(scrollY>0)return;const t=e.touches[0];g={x:t.clientX,y:t.clientY,on:false,from:0}},
+ move=e=>{if(!g)return;const t=e.touches[0],mx=t.clientX-g.x,my=t.clientY-g.y;
+  if(!g.on){if(e.touches.length>1||scrollY>0||my<=0&&Math.abs(my)>2||Math.abs(mx)>Math.abs(my)){g=null;return}if(my<3){if(e.cancelable&&my>0)e.preventDefault();return}
+   g.on=true;const x=run?run.stop():0;if(!x)clear();st='pull';g.y=t.clientY;g.from=x?-250*Math.log(1-Math.min(x,170)/190):0;tip.className='glass on';tip.style.width=tip.style.transition='';say.textContent='';say.style.opacity='';main.style.willChange='transform'}
+  if(e.cancelable)e.preventDefault();const raw=Math.max(0,g.from+t.clientY-g.y);show(190*(1-Math.exp(-raw/250)));tip.style.setProperty('--p',clamp(d/NEED,0,1));tip.classList.toggle('ready',d>=NEED)},
+ stop=()=>{if(!g)return;const on=g.on;g=null;if(!on)return;d>=NEED?refresh():(st='out',go(0,false,clear))};
+document.addEventListener('touchstart',start,{passive:true});for(const t of['touchend','touchcancel'])document.addEventListener(t,stop,{passive:true});
+// Der bremsende Zuhörer hängt nur dran, solange die Seite ganz oben steht. So bleibt das Scrollen überall sonst unberührt
+const wire=()=>{const on=scrollY<=1;if(on===wired||g?.on)return;wired=on;document[on?'addEventListener':'removeEventListener']('touchmove',move,{passive:false})};wire();addEventListener('scroll',wire,{passive:true})}
 // Farbe der iPhone-Statusleiste dem geöffneten Leak anpassen
 const bars=[...document.querySelectorAll('meta[name=theme-color]')],base=bars.map(m=>m.content);new MutationObserver(()=>{const dark=box.open&&!isPlain();bars.forEach((m,i)=>m.content=dark?'#0c0c0f':base[i])}).observe(box,{attributes:true,attributeFilter:['open']});
 if('serviceWorker'in navigator&&isSecureContext)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));

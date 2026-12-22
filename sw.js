@@ -23,7 +23,7 @@ addEventListener('fetch', e => {
       if (res.ok) e.waitUntil(keep(pic ? PICS : PAGE, key, res.clone()));
       return res;
     } catch (err) {
-      const had = await caches.match(key);
+      const had = !u.search && await caches.match(key); // ?… = von Hand aktualisiert: dann ehrlich melden, dass kein Netz da ist
       if (had) return had;
       throw err;
     }
