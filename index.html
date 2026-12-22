@@ -85,6 +85,8 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 /* Vom Home-Bildschirm gestartet: echtes Vollbild. iOS schreibt die Uhrzeit dort immer weiß, im hellen Design macht #lid sie lesbar */
 #lid{display:none;position:fixed;inset:0 0 auto;height:calc(env(safe-area-inset-top,0px) + 14px);z-index:6;pointer-events:none;background:linear-gradient(light-dark(#0000006b,#0000),light-dark(#00000038,#0000) 55%,transparent)}
 @media(display-mode:standalone){html{min-height:calc(100% + env(safe-area-inset-top,0px))}dialog{height:100vh;height:100lvh}#lid{display:block}}
+/* Im Safari-Tab gehören Statusleiste und Adressleiste dem Browser und haben die Grundfarbe der Seite: weich hineinlaufen statt harter Kante */
+@media(display-mode:browser){#amb{--in:linear-gradient(transparent,#0003 40px,#0009 110px,#000 190px,#000 35%,transparent);-webkit-mask:var(--in);mask:var(--in)}#foot{height:130px;background:linear-gradient(transparent,color-mix(in srgb,var(--bg) 78%,transparent) 62%,var(--bg))}}
 /* Ziehen zum Aktualisieren: ein Glastropfen löst sich unter der Notch, füllt sich und dehnt sich zur Meldung */
 #pull{position:fixed;z-index:5;top:calc(env(safe-area-inset-top,0px) + 10px);left:0;right:0;margin:auto;width:46px;height:46px;border-radius:99px;display:flex;align-items:center;overflow:hidden;opacity:0;visibility:hidden;pointer-events:none;transform-origin:50% 0}
 #pull.on{visibility:visible;will-change:transform,opacity}#pull.wide{transition:width .5s var(--spring)}
