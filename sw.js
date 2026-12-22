@@ -1,6 +1,6 @@
 // Bilder ändern sich nie: einmal geladen, kommen sie vom Gerät. Seite und Daten kommen frisch aus dem Netz, ohne Netz der letzte Stand
 const PAGE = 'seite-1', PICS = 'bilder-1', MAX = 500;
-addEventListener('install', () => skipWaiting());
+addEventListener('install', e => { skipWaiting(); e.waitUntil(caches.open(PAGE).then(c => c.addAll(['./', 'posts.json'].map(u => new Request(u, { cache: 'no-cache' }))))); });
 addEventListener('activate', e => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k !== PAGE && k !== PICS) await caches.delete(k);
   await clients.claim();
