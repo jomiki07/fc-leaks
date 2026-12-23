@@ -17,10 +17,10 @@ from PIL import Image, ImageDraw, ImageFont
 HANDLES = ['FutSheriff', 'AsyFutTrader', 'Fut_scoreboard', 'fifa_romania', 'FutPoliceLeaks', 'DetectiveFUT', 'Futdonk']
 OUT = {'futreveal', 'killerfutcoins', 'weaverfut', 'mercadofcleaks', 'easportsfcleak', 'news_fc26'}  # vom Nutzer entfernt: auch als Repost nicht übernehmen
 API, UA = 'https://api.fxtwitter.com/2/profile/', 'EAFCLeakPage/1.0'
-WAYS = ['/media?count=30', '/statuses?count=30', '/statuses?count=30&with_replies=1']  # je nach Account antwortet nicht jeder
+WAYS = ['/media?count=30', '/statuses?count=30', '/statuses?count=30&with_replies=1']  # die Liste mit Bildern, die ganze Liste, Ersatz dafür
 KEEP_DAYS, NEW_DAYS = 7, 3
-PAUSES = [0, 8, 20, 35, 50, 60]  # Aussetzer von FxTwitter dauern oft Minuten: fehlende Accounts nach diesen Pausen (s) erneut fragen
-PATIENCE = 240  # nach so vielen Sekunden keine neue Runde mehr: Hängt FxTwitter, bräche der Auftrag sonst ab
+PAUSES, PATIENCE = [0, 8, 20], 420  # Pausen (s) vor den ersten Runden; nach PATIENCE Sekunden keine neue mehr, sonst bräche der Auftrag ab
+HOUR, DAY = 36e5, 864e5
 MAX_PICS = 10  # Bilder je Beitrag
 ALARM_H = 8  # so lange darf kein einziger Account antworten, bevor der Auftrag Bescheid gibt
 AD = re.compile(r'coin ?shop|futcoin|(buy|cheap|safe|sell).{0,25}coins|fc ?27 coins|\d+ ?% ?(off|discount)|use code|promo ?code|discount|giveaway|whop\.com|t\.me/|discord\.(gg|com)|my discord|trading group|join (us|now|my|our)|follow .{0,30}to (win|enter)|without the grind|futdeepview|patreon\.com|ftrgames|(with|use) (my )?code', re.I)
@@ -54,10 +54,10 @@ def whole(s):
     return s.get('type') == 'status' and re.fullmatch(r'\d+', str(s.get('id'))) and s.get('created_timestamp') and (s.get('author') or {}).get('screen_name')
 
 
-def account(h):
-    """Die Beiträge eines Accounts. Die normale Liste lässt ab und zu einen aus, darum zählt die mit den Bildern immer mit."""
+def account(h, ways):
+    """Die Beiträge eines Accounts und ob die ganze Liste dabei war. Die mit den Bildern zählt immer mit: Die ganze lässt ab und zu einen aus."""
     got, why = {}, ''
-    for way in WAYS:
+    for way in ways:
         code, body = get(API + h + way)
         if code != 200:
             why = f'HTTP {code}'
@@ -71,26 +71,32 @@ def account(h):
         own = [s for s in res if whole(s) and (who(s['reposted_by']) == h.lower() if s.get('reposted_by') else not s.get('replying_to') and who(s['author']) == h.lower())]
         got.update((s['id'], s) for s in own)
         if own and way != WAYS[0]:
-            break
+            return h, got, True, ''
         why = why or 'leer'
-    return h, list(got.values()), why
+    return h, got, False, why
 
 
-def accounts(dead=()):
-    """Alle Accounts abfragen; wer nicht antwortet, kommt in der nächsten Runde wieder dran.
-    Auf dead (seit Tagen stumm) wird nicht eigens gewartet, sie werden nur mitgefragt."""
-    got, todo, end = {}, list(HANDLES), time.time() + PATIENCE
-    for pause in PAUSES:
+def accounts(acc, now):
+    """Alle Accounts abfragen, wer fehlt, kommt in der nächsten Runde wieder dran. FxTwitter hat kurz nach :00, :15, :30 und :45 ein
+    neues Kontingent, zuerst geht die ganze Liste aus. Auf sie wird nur gewartet, wenn sie zuletzt vor über 50 Minuten da war.
+    Auf Accounts, die seit Tagen stumm sind, wird gar nicht gewartet."""
+    got, full, why, todo, end = {h: {} for h in HANDLES}, set(), {}, list(HANDLES), time.time() + PATIENCE
+    since = lambda h, k: now - (acc.get(h) or {}).get(k, 0)
+    for n in range(99):
+        pause = PAUSES[n] if n < len(PAUSES) else min(60, 900 - (time.time() - 45) % 900)
         if time.time() + pause > end:
             break
         time.sleep(pause)
         with ThreadPoolExecutor(4) as ex:
-            for r in ex.map(account, todo):
-                got[r[0]] = r
-        todo = [h for h in todo if not got[h][1]]
-        if not set(todo) - set(dead):
+            for h, own, whole_list, err in ex.map(lambda h: account(h, WAYS[1:] if got[h] else WAYS), todo):
+                got[h].update(own)
+                why[h] = err
+                if whole_list:
+                    full.add(h)
+        todo = [h for h in todo if h not in full]
+        if not any(HOUR * 5 / 6 < since(h, 'full') < 2 * DAY if got[h] else since(h, 'okAt') < 2 * DAY for h in todo):
             break
-    return [got[h] for h in HANDLES]
+    return [(h, list(got[h].values()), h in full, why[h]) for h in HANDLES]
 
 
 def tone(im):
@@ -298,17 +304,19 @@ def fetch(D):
     byid, drop = {p['id']: p for p in P['posts']}, set(P.get('drop', []))
     now, new, acc = int(time.time() * 1000), {}, {a['handle']: a for a in P['accounts'] if a['handle'] in HANDLES}
     last = max((a.get('okAt') or 0 for a in P['accounts']), default=0)
-    found = accounts([h for h in HANDLES if (acc.get(h) or {}).get('okAt', 0) < now - 2 * 864e5])
-    for h, own, why in found:
+    found = accounts(acc, now)
+    for h, own, whole_list, why in found:
         a = acc.setdefault(h, {'handle': h, 'name': h, 'okAt': 0})
-        print(f'{h}: ' + (f'ok, {len(own)} Beiträge' if own else f'nicht erreichbar ({why})'))
+        print(f'{h}: ' + (f'ok, {len(own)} Beiträge' + ('' if whole_list else ' (nur die mit Bildern)') if own else f'nicht erreichbar ({why})'))
         if own:
             a['okAt'] = now
+        if whole_list:
+            a['full'] = now
         for s in own:
             p, rt = base(s), bool(s.get('reposted_by'))
             if not rt:
                 a['name'] = p['name']
-            if p['handle'].lower() in OUT or p['id'] in drop or skip(p['text']) or p['ts'] < now - NEW_DAYS * 864e5:
+            if p['handle'].lower() in OUT or p['id'] in drop or skip(p['text']) or p['ts'] < now - NEW_DAYS * DAY:
                 continue
             if p['id'] not in byid:
                 p['st'] = status(p['text'])
@@ -318,13 +326,13 @@ def fetch(D):
                 byid[p['id']] = new[p['id']] = p
             if rt and p['handle'].lower() != h.lower() and h not in byid[p['id']].setdefault('rt', []):
                 byid[p['id']]['rt'].append(h)
-    ok = sum(bool(own) for _, own, _ in found)
+    ok = sum(bool(own) for _, own, _, _ in found)
     print(f'\n{ok} von {len(HANDLES)} Accounts erreicht')
-    if not ok and now - last > ALARM_H * 36e5:
-        print(f'MELDEN: seit {(now - last) / 36e5:.0f} Stunden kein Account erreichbar')
+    if not ok and now - last > ALARM_H * HOUR:
+        print(f'MELDEN: seit {(now - last) / HOUR:.0f} Stunden kein Account erreichbar')
     known = {p['id']: keys(p)[0] for p in P['posts']}
     for p in media(D, new.values(), P):
-        if p['ts'] > now - 3 * 36e5:  # frisch: lieber im nächsten Lauf vollständig als jetzt mit Lücke
+        if p['ts'] > now - 3 * HOUR:  # frisch: lieber im nächsten Lauf vollständig als jetzt mit Lücke
             print(f"[{p['id']}] @{p['handle']}: Bild lädt nicht, kommt im nächsten Lauf wieder dran")
             del new[p['id']]
     same = twins(D, new.values(), P) if new else {}
@@ -356,7 +364,7 @@ def fetch(D):
             ImageDraw.Draw(sheet).text(at, f' {name} ', 'white', ImageFont.load_default(20), stroke_width=4, stroke_fill='black')
         sheet.save(D / 'sheet.jpg', quality=80)
         print(f'\nBildübersicht: {D}/sheet.jpg (Reihenfolge wie oben, erst Beitrag, dann Zitat; auf jedem Bild steht das Ende der id und seine Nummer)')
-    tags = sorted({k for p in P['posts'] if p['ts'] > now - 3 * 864e5 for k in p.get('k', [])})
+    tags = sorted({k for p in P['posts'] if p['ts'] > now - 3 * DAY for k in p.get('k', [])})
     print('\nBisherige Themen:', ' | '.join(tags))
     m = {}
     for p in P['posts']:
@@ -364,7 +372,7 @@ def fetch(D):
             m.setdefault(k, []).append(p)
     print('\nBisherige Leaks (Kennung: Kurzfassung · Leaker):')
     for k, v in m.items():
-        if max(p['ts'] for p in v) > now - 4 * 864e5:
+        if max(p['ts'] for p in v) > now - 4 * DAY:
             print(f"{k}: {next((p for p in v if p['id'] == k), v[-1]).get('t')} · {', '.join(dict.fromkeys(p['handle'] for p in v))}")
 
 
@@ -405,7 +413,7 @@ def finish(D):
             print('OHNE KURZFASSUNG, wird beim nächsten Lauf erneut angeboten:', p['id'])
     link(P['posts'], fresh)
     push = message(P['posts'], old)
-    P['posts'] = sorted((p for p in P['posts'] if p['ts'] >= now - KEEP_DAYS * 864e5), key=lambda p: -p['ts'])
+    P['posts'] = sorted((p for p in P['posts'] if p['ts'] >= now - KEEP_DAYS * DAY), key=lambda p: -p['ts'])
     after = refs(P)
     files, remove = {f for f in after - before if (D / f).exists()}, sorted(before - after)
     P['drop'] = P.get('drop', [])[-300:]
