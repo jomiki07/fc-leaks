@@ -443,12 +443,17 @@ function draw(all){
  if(!same('mini',view)){$('mini').innerHTML=ico(tab[2]);$('mini').dataset.view=view}
  for(const b of document.querySelectorAll('#dock [data-view]'))b.dataset.view===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
  for(const b of $('topics').querySelectorAll('button')){const t=b.dataset.topic;b.setAttribute('aria-pressed',t===topic);if(t==='Neu'){b.hidden=!neu.size;if(!b.firstElementChild)b.innerHTML='Neu <em></em>'}if(t==='Im Trend')b.hidden=topic!==t&&!leaks.some(trend)}badge();
- if(!same('page',view,topic,who))document.body.classList.remove('min');drawWho();make(view,all);state();hotNow=hotIds();
+ if(!same('page',view,topic,who))document.body.classList.remove('min');drawWho();make(view,all);state();drawn=stamp();
  for(const[v]of TABS)$('p-'+v).classList.toggle('off',v!==view);
  ticks($('p-'+view));glide();tint()}
+// Neu zeichnen, während jemand liest: Der oberste sichtbare Leak bleibt genau an seiner Stelle, auch wenn sich darüber etwas ändert
+const steady=()=>{const y0=scrollY,P=$('p-'+view),e=y0>80&&[...P.querySelectorAll('[data-id],.tile,.tm,.tr,.lk')].find(e=>e.getBoundingClientRect().bottom>90),t=e&&e.getBoundingClientRect().top;draw(y0>0);
+ const n=e&&(e.isConnected?e:e.dataset.id&&P.querySelector(`[data-id="${e.dataset.id}"]`)),y=n?scrollY+n.getBoundingClientRect().top-t:y0;ly=y;if(Math.abs(y-scrollY)>.5)scrollTo(0,y)};
 // Übrige Ansichten in Ruhe vorbereiten, dann ist der erste Tabwechsel sofort da
 const ahead=()=>{for(const l of leaks.slice(0,8))if(l.all[0])new Image().src=l.all[0].m;for(const[i,v]of['neu','quellen','suche','bilder'].entries())setTimeout(()=>{if(v!==view&&!cur)later(()=>make(v))},700+i*400);setTimeout(drill,2500)};
-let hotNow='',cur=null,src=null,F=null,busy=false,ani=null,flight=null,dy=0,idx=-1;
+// Bleibt die Seite offen: neu zeichnen, sobald ein Trend abläuft oder ein neuer Tag beginnt, sonst nur die Uhrzeiten nachstellen
+const stamp=()=>today()+hotIds();
+let drawn='',cur=null,src=null,F=null,busy=false,ani=null,flight=null,dy=0,idx=-1;
 // Farbe der iPhone-Statusleiste dem geöffneten Leak anpassen
 const metas=[...document.querySelectorAll('meta[name=theme-color]')].map(m=>[m,m.content]),bars=on=>{for(const[m,c]of metas)m.content=on?'#0c0c0f':c};
 const box=$('box'),sheet=$('sheet'),dim=$('dim'),sl=$('slides'),flyer=$('fly'),full=$('full'),reel=$('reel'),fbg=$('fbg');
@@ -669,21 +674,19 @@ addEventListener('keydown',e=>{if(e.key==='Tab'||e.key.startsWith('Arrow'))keys(
 // Licht unter dem Finger
 addEventListener('pointerdown',e=>{const g=e.target.closest?.('.glass');if(!g)return;const r=g.getBoundingClientRect();g.style.setProperty('--x',e.clientX-r.left+'px');g.style.setProperty('--y',e.clientY-r.top+'px')},{passive:true});
 let left=0,newer=false;if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='neu')newer=true});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)left=Date.now();else if(newer&&!cur&&left&&Date.now()-left>6e4)location.reload();else if(left&&Date.now()-left>6e4&&posts.length&&!cur)draw(true)});
-setInterval(()=>{if(!document.hidden&&posts.length&&!cur){if(hotIds()!==hotNow)draw(true);else{ticks($('p-'+view));state()}}},3e4);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)left=Date.now();else if(newer&&!cur&&left&&Date.now()-left>6e4)location.reload();else if(left&&Date.now()-left>6e4&&posts.length&&!cur)steady()});
+setInterval(()=>{if(!document.hidden&&posts.length&&!cur){if(stamp()!==drawn)steady();else{ticks($('p-'+view));state()}}},3e4);
 // Beim Berühren schon das größere Bild anfordern und die Farbfläche rechnen, dann ist beim Öffnen alles fertig
 let warm=0;document.addEventListener('pointerdown',e=>{const b=e.target.closest?.('[data-open]'),x=b&&leaks.find(l=>l.id===b.dataset.open)?.all[+b.dataset.i||0];if(!x)return;new Image().src=x.s;clearTimeout(warm);warm=setTimeout(()=>{const m=new Image;m.onload=()=>cur||softs.has(m.src+.56+0)||soft(document.createElement('i'),m,{dark:.56});m.src=x.m},40)},{passive:true});document.addEventListener('pointercancel',()=>clearTimeout(warm),{passive:true});
 // Daten übernehmen; o = bisherige Ansicht, wenn während der Nutzung neue Leaks kommen
 let raw='',moved=-1e4;
 const take=(d,o)=>{// Nur der Stand hat sich geändert, die Leaks nicht: Dann bleibt alles stehen
  const txt=JSON.stringify([d.posts,d.accounts.map(a=>[a.handle,a.name,a.avatar])]);if(o&&txt===raw){accs=accs.map(a=>({...a,okAt:d.accounts.find(b=>b.handle===a.handle)?.okAt}));checked=d.checkedAt;draw(true);return}raw=txt;
- // Beim Lesen bleibt der oberste sichtbare Leak genau an seiner Stelle, auch wenn darüber neue dazukommen
- const hold1=o?.y>80&&[...$('p-'+view).querySelectorAll('[data-id],.tile,.tm,.tr,.lk')].find(e=>e.getBoundingClientRect().bottom>90),top1=hold1&&hold1.getBoundingClientRect().top;
- const ok=/^img\/[\w.-]+$/,clean=p=>({...p,avatar:ok.test(p.avatar)?p.avatar:'',pics:(p.pics||[]).filter(x=>ok.test(x.f)&&ok.test(x.s)).map(x=>({...x,m:ok.test(x.m)?x.m:x.s,o:/^[\w-]+$/.test(x.o)?x.o:''}))}),num=p=>p&&/^\d+$/.test(p.id);posts=d.posts.filter(num).map(p=>({...clean(p),k:Array.isArray(p.k)?p.k:[],g:(Array.isArray(p.g)?p.g:[]).filter(x=>/^\d+$/.test(x)),rt:Array.isArray(p.rt)?p.rt.filter(h=>h!==p.handle):[],q:num(p.q)?clean(p.q):null}));accs=d.accounts.filter(a=>!a.avatar||ok.test(a.avatar));faces={};for(const p of posts)for(const x of[p,p.q])if(x?.avatar)faces[x.handle]=x.avatar;for(const a of accs)if(a.avatar)faces[a.handle]=a.avatar;checked=d.checkedAt;posts.sort((a,b)=>b.ts-a.ts);ver++;group();keepSaved();mark(o);const paint=()=>{draw(!!o?.y);if(o?.y){const e=hold1&&(hold1.isConnected?hold1:hold1.dataset.id&&$('p-'+view).querySelector(`[data-id="${hold1.dataset.id}"]`)),y=e?scrollY+e.getBoundingClientRect().top-top1:o.y;ly=y;if(Math.abs(y-scrollY)>.5)scrollTo(0,y)}};const soon=$('hero').querySelector('.sk')&&performance.now()>300&&!calm.matches;o?shift($('p-'+view),parts(view),paint):paint();if(soon)for(const e of $('p-start').children)e.animate({opacity:[.35,1]},{duration:320,easing:'ease-out'});ahead()};
+ const ok=/^img\/[\w.-]+$/,clean=p=>({...p,avatar:ok.test(p.avatar)?p.avatar:'',pics:(p.pics||[]).filter(x=>ok.test(x.f)&&ok.test(x.s)).map(x=>({...x,m:ok.test(x.m)?x.m:x.s,o:/^[\w-]+$/.test(x.o)?x.o:''}))}),num=p=>p&&/^\d+$/.test(p.id);posts=d.posts.filter(num).map(p=>({...clean(p),k:Array.isArray(p.k)?p.k:[],g:(Array.isArray(p.g)?p.g:[]).filter(x=>/^\d+$/.test(x)),rt:Array.isArray(p.rt)?p.rt.filter(h=>h!==p.handle):[],q:num(p.q)?clean(p.q):null}));accs=d.accounts.filter(a=>!a.avatar||ok.test(a.avatar));faces={};for(const p of posts)for(const x of[p,p.q])if(x?.avatar)faces[x.handle]=x.avatar;for(const a of accs)if(a.avatar)faces[a.handle]=a.avatar;checked=d.checkedAt;posts.sort((a,b)=>b.ts-a.ts);ver++;group();keepSaved();mark(o);const paint=()=>o?steady():draw();const soon=$('hero').querySelector('.sk')&&performance.now()>300&&!calm.matches;o?shift($('p-'+view),parts(view),paint):paint();if(soon)for(const e of $('p-start').children)e.animate({opacity:[.35,1]},{duration:320,easing:'ease-out'});ahead()};
 data.then(d=>{take(d);net.then(n=>{if(n.checkedAt>checked){waiting=n;renew()}},()=>{})},()=>{$('state').textContent='';$('hero').innerHTML=empty('new','Leaks laden gerade nicht','Prüfe deine Internetverbindung. Sobald es geht, lädt die Seite von selbst.')});
 // Beim Zurückkehren und alle fünf Minuten nach neuen Leaks sehen. Übernommen wird nur, wenn gerade kein Leak offen ist
 let asked=Date.now(),waiting=null;
-const renew=()=>{if(waiting&&!cur&&!document.hidden){if(performance.now()-moved<600){setTimeout(renew,700);return}const d=waiting;waiting=null;take(d,{y:scrollY,neu:[...neu]})}};
+const renew=()=>{if(waiting&&!cur&&!document.hidden){if(performance.now()-moved<600){setTimeout(renew,700);return}const d=waiting;waiting=null;take(d,{neu:[...neu]})}};
 const ask=()=>{if(document.hidden||Date.now()-asked<3e4)return;asked=Date.now();load().then(d=>{if(d.checkedAt>checked){waiting=d;renew()}}).catch(()=>{})};
 document.addEventListener('visibilitychange',ask);addEventListener('online',()=>{asked=0;ask()});setInterval(()=>{if(Date.now()-asked>3e5||!posts.length)ask()},3e4);box.addEventListener('close',()=>setTimeout(renew,900));
 // Ziehen zum Aktualisieren. Verschoben werden nur main und der Tropfen, beides reine Transformationen
@@ -698,7 +701,7 @@ const tell=(t,m)=>{say.textContent=t;tip.querySelector('.ok path').setAttribute(
 const wait=ms=>new Promise(f=>setTimeout(f,ms));
 const refresh=async()=>{st='load';tip.classList.remove('ready');tip.classList.add('load');go(HOLD,true);let t='Alles aktuell',m='ok',fresh=false;
  try{const cut={signal:AbortSignal.timeout?.(12000)},[r,page]=await Promise.all([fetch('posts.json?'+Date.now(),{cache:'no-store',...cut}),fetch('./',{cache:'reload',...cut}).then(r=>r.ok?r.text():'').catch(()=>''),wait(750)]);if(!r.ok)throw 0;const x=await r.json();asked=Date.now();waiting=null;
-  if(x.checkedAt<=checked);else if(cur)waiting=x;else{const had=new Set(leaks.map(l=>l.id));take(x,{y:scrollY,neu:[...neu]});const n=leaks.filter(l=>!had.has(l.id)).length;if(n)t=n===1?'1 neuer Leak':n+' neue Leaks'}
+  if(x.checkedAt<=checked);else if(cur)waiting=x;else{const had=new Set(leaks.map(l=>l.id));take(x,{neu:[...neu]});const n=leaks.filter(l=>!had.has(l.id)).length;if(n)t=n===1?'1 neuer Leak':n+' neue Leaks'}
   // Gibt es eine neue Fassung der App selbst, wird sie danach geladen
   fresh=!!page&&!['style','script'].every(k=>page.includes(document.querySelector(k).textContent));if(fresh&&cur){newer=true;fresh=false}if(fresh)t='App wird erneuert'}catch{t='Keine Verbindung';m='no'}
  tell(t,m);await wait(fresh?700:1150);if(fresh&&!cur)return location.reload();
