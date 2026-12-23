@@ -753,7 +753,7 @@ const end=e=>{const o=n,t=mine(e.changedTouches);if(!t)return;n=null;const tap=!
 nav.addEventListener('touchend',end,{passive:false});nav.addEventListener('touchcancel',end,{passive:true})}
 
 let wait,rz,iw=innerWidth;const q=$('q'),wipe=$('qx');wipe.onclick=()=>{q.value='';wipe.hidden=true;q.focus({preventScroll:true});refilter()};
-q.onkeydown=e=>{if(e.key==='Enter')q.blur()};document.addEventListener('touchmove',e=>{if(e.target!==q&&document.activeElement===q)q.blur()},{passive:true});
+q.onkeydown=e=>{if(e.key==='Enter')q.blur()};document.addEventListener('touchmove',e=>{const f=document.activeElement;if(f?.tagName==='INPUT'&&e.target!==f)f.blur()},{passive:true});
 q.oninput=()=>{wipe.hidden=!q.value;clearTimeout(wait);wait=setTimeout(()=>posts.length&&(view==='suche'?refilter():draw()),120)};
 addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{const wide=iw!==innerWidth;iw=innerWidth;if(posts.length&&wide)draw(true);if(cur&&!busy){fit();sl.scrollLeft=Math.max(0,idx)*sl.clientWidth;if(F&&!F.shut)build(F.i)}},120)});
 let ly=0,run=0;addEventListener('scroll',()=>{moved=performance.now();const y=clamp(scrollY,0,document.documentElement.scrollHeight-innerHeight),d=y-ly;if(!d)return;ly=y;run=Math.sign(d)===Math.sign(run)?run+d:d;const c=document.body.classList;c.toggle('far',y>150);if(run>50&&y>320&&view!=='suche')c.add('min');else if(run<-24||y<80)c.remove('min')},{passive:true});
