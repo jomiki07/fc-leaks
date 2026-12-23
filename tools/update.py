@@ -77,11 +77,15 @@ def account(h, ways):
 
 
 def accounts(acc, now):
-    """Alle Accounts abfragen, wer fehlt, kommt in der nächsten Runde wieder dran. FxTwitter hat kurz nach :00, :15, :30 und :45 ein
-    neues Kontingent, zuerst geht die ganze Liste aus. Auf sie wird nur gewartet, wenn sie zuletzt vor über 55 Minuten da war.
-    Auf Accounts, die seit Tagen stumm sind, wird gar nicht gewartet. Käme das Kontingent zu spät, reicht, was schon da ist."""
+    """Alle Accounts abfragen, wer fehlt, kommt in der nächsten Runde wieder dran. FxTwitter hat kurz nach :00, :15, :30 und :45 neue
+    Kontingente: Die ganze Liste hält dann 2 Minuten, die mit Antworten etwa 7, die mit den Bildern bis zu 11. Auf das nächste Kontingent
+    wartet der Abruf nur, wenn etwas seit über 55 Minuten fehlt oder noch niemand geantwortet hat. Ein Lauf von Hand ist so meist gleich fertig."""
     got, full, why, todo, end = {h: {} for h in HANDLES}, set(), {}, list(HANDLES), time.time() + PATIENCE
-    since, age = lambda h, k: now - (acc.get(h) or {}).get(k, 0), lambda: (time.time() - 45) % 900  # so viele Sekunden alt ist das Kontingent
+    age = lambda: (time.time() - 45) % 900  # so viele Sekunden alt sind die Kontingente
+
+    def wait(h):
+        last = now - (acc.get(h) or {}).get('full' if got[h] else 'okAt', 0)
+        return last < 2 * DAY and (soon and last > 33e5 or not got[h] and (near or not any(got.values())))
     for n in range(99):
         pause = PAUSES[n] if n < len(PAUSES) else min(60, 900 - age())
         if time.time() + pause > end:
@@ -94,8 +98,9 @@ def accounts(acc, now):
                 if whole_list:
                     full.add(h)
         todo = [h for h in todo if h not in full]
-        late = n + 1 >= len(PAUSES) and any(got.values()) and age() > 120 and time.time() + 900 - age() > end
-        if late or not any(33e5 < since(h, 'full') < 2 * DAY if got[h] else since(h, 'okAt') < 2 * DAY for h in todo):
+        near = n + 1 < len(PAUSES) or age() < 120  # gleich noch eine Runde
+        soon = near or time.time() + 900 - age() < end  # das nächste Kontingent kommt rechtzeitig
+        if not any(map(wait, todo)):
             break
     return [(h, list(got[h].values()), h in full, why[h]) for h in HANDLES]
 
