@@ -728,7 +728,7 @@ const refresh=async()=>{st='load';tip.classList.remove('ready');tip.classList.ad
  try{const cut={signal:AbortSignal.timeout?.(12000)},[r,page]=await Promise.all([fetch('posts.json?'+Date.now(),{cache:'no-store',...cut}),fetch('./',{cache:'reload',...cut}).then(r=>r.ok?r.text():'').catch(()=>''),wait(750)]);if(!r.ok)throw 0;const x=await r.json();asked=Date.now();waiting=null;
   if(x.checkedAt<=checked);else if(cur)waiting=x;else{const had=new Set(leaks.map(l=>l.id));take(x,{neu:[...neu]});const n=leaks.filter(l=>!had.has(l.id)).length;if(n)t=n===1?'1 neuer Leak':n+' neue Leaks'}
   // Gibt es eine neue Fassung der App selbst, wird sie danach geladen
-  fresh=!!page&&!['style','script'].every(k=>page.includes(document.querySelector(k).textContent));if(fresh&&cur){newer=true;fresh=false}if(fresh)t='App wird erneuert'}catch{t='Keine Verbindung';m='no'}
+  fresh=!!page&&!['style','script'].every(k=>page.includes(document.querySelector(k).outerHTML));if(fresh&&cur){newer=true;fresh=false}if(fresh)t='App wird erneuert'}catch{t='Keine Verbindung';m='no'}
  tell(t,m);await wait(fresh?700:1150);if(fresh&&!cur)return location.reload();
  tip.classList.remove('wide');tip.style.transition='width .22s var(--ease)';tip.style.width='46px';say.style.opacity=0;run?.stop();st='out';go(0,false,clear)};
 const start=e=>{if(g?.on){if(e.touches.length>1)return;stop()}if(st==='load'||cur&&!busy||e.touches.length>1||e.target.closest?.('input,#dock')){g=null;return}if(scrollY>0)return;const t=e.touches[0];g={x:t.clientX,y:t.clientY,on:false,from:0};
