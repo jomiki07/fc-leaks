@@ -78,7 +78,7 @@ def account(h, ways):
 
 def accounts(acc, now):
     """Alle Accounts abfragen, wer fehlt, kommt in der nächsten Runde wieder dran. FxTwitter hat kurz nach :00, :15, :30 und :45 neue
-    Kontingente: Die ganze Liste hält dann 2 Minuten, die mit Antworten etwa 7, die mit den Bildern bis zu 11. Auf das nächste Kontingent
+    Kontingente: Die ganze Liste hält dann 2 bis 3 Minuten, die mit Antworten etwa 7, die mit den Bildern bis zu 11. Auf das nächste Kontingent
     wartet der Abruf nur, wenn etwas seit über 55 Minuten fehlt oder noch niemand geantwortet hat. Ein Lauf von Hand ist so meist gleich fertig."""
     got, full, why, todo, end = {h: {} for h in HANDLES}, set(), {}, list(HANDLES), time.time() + PATIENCE
     age = lambda: (time.time() - 45) % 900  # so viele Sekunden alt sind die Kontingente
