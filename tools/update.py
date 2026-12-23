@@ -139,31 +139,40 @@ def refs(P):
 
 def twins(D, items, P):
     """Posten mehrere Leaker dieselbe Grafik, verweisen alle auf eine Datei, und zwar auf die größte (finish löscht den Rest).
-    Liefert je neuem Beitrag die Kennungen der Leaks, die schon dasselbe Bild zeigen."""
-    seen, same, pic = {}, {}, lambda p: [i for x in (p, p.get('q') or {}) for i in x.get('pics', [])]
-    for p in P['posts']:
-        for i in pic(p):
+    Liefert je neuem Beitrag die Kennungen der Leaks, die schon dasselbe Bild zeigen. Ein nur mitzitiertes Bild zählt dafür
+    nicht, solange der Beitrag eigene Bilder hat: "Neue Icon: Rossi" zitiert oft bloß den Leak davor."""
+    seen, same = {}, {}
+    old = lambda p: p['ts']
+
+    def pic(p):
+        return [(i, x is p or not p['pics']) for x in (p, p.get('q') or {}) for i in x.get('pics', [])]
+    for p in sorted(P['posts'], key=old):
+        for i, own in pic(p):
             if i['f'] not in seen and (D / i['m']).exists():
-                seen[i['f']] = [look(D / i['m']), i, keys(p)[0]]
-    for p in sorted(items, key=lambda p: p['ts']):
-        for i in pic(p):
+                seen[i['f']] = [look(D / i['m']), i, None]
+            if own and i['f'] in seen:
+                seen[i['f']][2] = seen[i['f']][2] or keys(p)[0]
+    for p in sorted(items, key=old):
+        for i, own in pic(p):
             if i['f'] in seen:
                 hit = seen[i['f']]
             else:
                 me = look(D / i['m'])
                 hit = next((h for h in seen.values() if alike(me, h[0])), None)
                 if not hit:
-                    seen[i['f']] = [me, i, p['id']]
+                    seen[i['f']] = [me, i, p['id'] if own else None]
                     continue
                 was, best = {hit[1]['f'], i['f']}, dict(i if i['w'] > hit[1]['w'] * 1.2 else hit[1])
-                for j in [j for q in (*P['posts'], *items) for j in pic(q)]:
+                for j in [j for q in (*P['posts'], *items) for j, _ in pic(q)]:
                     if j['f'] in was:
                         j.clear()
                         j.update(best)
                 seen = {k: v for k, v in seen.items() if k not in was}
                 seen[best['f']] = hit = [hit[0], best, hit[2]]
-            if hit[2] != p['id']:
-                same.setdefault(p['id'], []).append(hit[2])
+            if own:
+                hit[2] = hit[2] or p['id']
+                if hit[2] != p['id']:
+                    same.setdefault(p['id'], []).append(hit[2])
     return {k: list(dict.fromkeys(v)) for k, v in same.items()}
 
 
@@ -285,7 +294,7 @@ def fetch(D):
     print(f'\n{ok} von {len(HANDLES)} Accounts erreicht')
     if not ok and now - last > ALARM_H * 36e5:
         print(f'MELDEN: seit {(now - last) / 36e5:.0f} Stunden kein Account erreichbar')
-    known = {p['id'] for p in P['posts']}
+    known = {p['id']: keys(p)[0] for p in P['posts']}
     media(D, new.values(), P)
     same = twins(D, new.values(), P) if new else {}
     for a in acc.values():  # Profilbild neuer Leaker
@@ -303,7 +312,7 @@ def fetch(D):
             print('   ZEIGT DASSELBE BILD WIE:', ', '.join(same[p['id']]))
         if p.get('q'):
             q = p['q']
-            print(f"   ZITIERT @{q['handle']}" + (' (schon auf der Seite)' if q['id'] in known else '') + f" · {len(q['pics'])} Bilder: {q['text']}")
+            print(f"   ZITIERT @{q['handle']}" + (f" (schon auf der Seite, Kennung {known[q['id']]})" if q['id'] in known else '') + f" · {len(q['pics'])} Bilder: {q['text']}")
     th = [(x['id'], i['s']) for p in posts for x in (p, p.get('q') or {}) for i in x.get('pics', []) if (D / i['s']).exists()]
     if th:
         n = min(6, len(th))
