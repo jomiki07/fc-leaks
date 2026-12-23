@@ -6,7 +6,7 @@
   python3 -I update.py finish ORDNER   de.json übernehmen, posts.json schreiben,
                                        Dateiliste zum Veröffentlichen ausgeben
 
-de.json: {"<id>": {"t": "deutsche Kurzfassung", "k": ["Thema"]}, "<id>": null}   (null = kein Leak)
+de.json: {"<id>": {"t": "deutsche Kurzfassung", "c": "Kurztitel für das Widget", "k": ["Thema"]}, "<id>": null}   (null = kein Leak)
 """
 import colorsys, io, json, re, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
@@ -349,6 +349,8 @@ def finish(D):
         elif p['id'] in de and p['id'] not in had:
             d = de[p['id']]
             p.update(t=re.sub(r'(?<![.…])\.$', '', str(d.get('t', '')).strip())[:140], k=[str(k)[:40] for k in d.get('k', [])][:4])
+            if c := re.sub(r'\s+', ' ', str(d.get('c') or '')).strip()[:40]:
+                p['c'] = c
             g = d.get('g') or []
             p['g'] = [str(x) for x in (g if isinstance(g, list) else [g])]
             fresh.append(p)
