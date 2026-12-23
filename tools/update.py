@@ -335,6 +335,14 @@ def fetch(D):
             print(f"{k}: {next((p for p in v if p['id'] == k), v[-1]).get('t')} · {', '.join(dict.fromkeys(p['handle'] for p in v))}")
 
 
+def kurz(s, n=30):
+    """Kurztitel für das Widget: höchstens n Zeichen, endet an einem ganzen Wort."""
+    s = re.sub(r'\s+', ' ', str(s or '')).strip()
+    while len(s) > n and ' ' in s:
+        s = re.sub(r'(\s(und|&|mit|in|im|zu|von|für|als|der|die|das|–|-)|[\s,:;–-])+$', '', s.rsplit(' ', 1)[0], flags=re.I)
+    return s[:n]
+
+
 def finish(D):
     N = json.loads((D / 'new.json').read_text())
     P, new = N['state'], N['posts']
@@ -349,8 +357,7 @@ def finish(D):
         elif p['id'] in de and p['id'] not in had:
             d = de[p['id']]
             p.update(t=re.sub(r'(?<![.…])\.$', '', str(d.get('t', '')).strip())[:140], k=[str(k)[:40] for k in d.get('k', [])][:4])
-            if c := re.sub(r'\s+', ' ', str(d.get('c') or '')).strip()[:40]:
-                p['c'] = c
+            p['c'] = kurz(d.get('c')) or kurz(p['t'])
             g = d.get('g') or []
             p['g'] = [str(x) for x in (g if isinstance(g, list) else [g])]
             fresh.append(p)
