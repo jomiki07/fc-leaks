@@ -78,12 +78,12 @@ def account(h, ways):
 
 def accounts(acc, now):
     """Alle Accounts abfragen, wer fehlt, kommt in der nächsten Runde wieder dran. FxTwitter hat kurz nach :00, :15, :30 und :45 ein
-    neues Kontingent, zuerst geht die ganze Liste aus. Auf sie wird nur gewartet, wenn sie zuletzt vor über 50 Minuten da war.
-    Auf Accounts, die seit Tagen stumm sind, wird gar nicht gewartet."""
+    neues Kontingent, zuerst geht die ganze Liste aus. Auf sie wird nur gewartet, wenn sie zuletzt vor über 55 Minuten da war.
+    Auf Accounts, die seit Tagen stumm sind, wird gar nicht gewartet. Käme das Kontingent zu spät, reicht, was schon da ist."""
     got, full, why, todo, end = {h: {} for h in HANDLES}, set(), {}, list(HANDLES), time.time() + PATIENCE
-    since = lambda h, k: now - (acc.get(h) or {}).get(k, 0)
+    since, age = lambda h, k: now - (acc.get(h) or {}).get(k, 0), lambda: (time.time() - 45) % 900  # so viele Sekunden alt ist das Kontingent
     for n in range(99):
-        pause = PAUSES[n] if n < len(PAUSES) else min(60, 900 - (time.time() - 45) % 900)
+        pause = PAUSES[n] if n < len(PAUSES) else min(60, 900 - age())
         if time.time() + pause > end:
             break
         time.sleep(pause)
@@ -94,7 +94,8 @@ def accounts(acc, now):
                 if whole_list:
                     full.add(h)
         todo = [h for h in todo if h not in full]
-        if not any(HOUR * 5 / 6 < since(h, 'full') < 2 * DAY if got[h] else since(h, 'okAt') < 2 * DAY for h in todo):
+        late = n + 1 >= len(PAUSES) and any(got.values()) and age() > 120 and time.time() + 900 - age() > end
+        if late or not any(33e5 < since(h, 'full') < 2 * DAY if got[h] else since(h, 'okAt') < 2 * DAY for h in todo):
             break
     return [(h, list(got[h].values()), h in full, why[h]) for h in HANDLES]
 
