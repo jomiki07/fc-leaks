@@ -14,14 +14,15 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
-HANDLES = ['FutSheriff', 'AsyFutTrader', 'Fut_scoreboard', 'fifa_romania', 'FutPoliceLeaks', 'DetectiveFUT', 'Futdonk']
-OUT = {'futreveal', 'killerfutcoins', 'weaverfut', 'mercadofcleaks', 'easportsfcleak', 'news_fc26'}  # vom Nutzer entfernt: auch als Repost nicht übernehmen
+OWNER, REPO = 'jomiki07', 'fc-leaks'
+WISHES, MAX_ACCOUNTS = f'https://api.github.com/repos/{OWNER}/{REPO}/issues?creator={OWNER}&per_page=100', 15  # offene Wünsche des Besitzers
 API, UA = 'https://api.fxtwitter.com/2/profile/', 'EAFCLeakPage/1.0'
 WAYS = ['/media?count=30', '/statuses?count=30', '/statuses?count=30&with_replies=1']  # die Liste mit Bildern, die ganze Liste, Ersatz dafür
 KEEP_DAYS, NEW_DAYS = 7, 3
 PAUSES, PATIENCE = [0, 8, 20], 420  # Pausen (s) vor den ersten Runden; nach PATIENCE Sekunden keine neue mehr, sonst bräche der Auftrag ab
 HOUR, DAY = 36e5, 864e5
 MAX_PICS = 10  # Bilder je Beitrag
+MAX_NEW = 40  # neue Beiträge je Lauf, die neuesten zuerst. Bringt eine neue Quelle mehr mit, folgt der Rest im nächsten
 ALARM_H = 8  # so lange darf kein einziger Account antworten, bevor der Auftrag Bescheid gibt
 AD = re.compile(r'coin ?shop|futcoin|(buy|cheap|safe|sell).{0,25}coins|fc ?27 coins|\d+ ?% ?(off|discount)|use code|promo ?code|discount|giveaway|whop\.com|t\.me/|discord\.(gg|com)|my discord|trading group|join (us|now|my|our)|follow .{0,30}to (win|enter)|without the grind|futdeepview|patreon\.com|ftrgames|(with|use) (my )?code', re.I)
 NEWS = re.compile(r'\b(leak\w*|coming|confirmed|official|exclusive|breaking|added|stats|players?|team \d|sbcs?|evos?|evolutions?|objectives?|objs?|icons?|hero(es)?|totw|totgs|toty|tots|team of the)\b', re.I)
@@ -47,6 +48,42 @@ def get(url, tries=1):
         if r.returncode == 0 and code == b'200':
             return 200, body
     return (int(code or 0) if r.returncode == 0 else 0), b''
+
+
+def without(posts, h, listed):
+    """Die Beiträge ohne einen Leaker: Seine eigenen fallen weg und alles, was nur über seinen Repost auf der Seite steht."""
+    out = []
+    for p in posts:
+        rt = [x for x in p.get('rt', []) if x.lower() != h]
+        if p['handle'].lower() != h and (rt or not p.get('rt') or p['handle'] in listed):
+            out.append({**p, 'rt': rt} if p.get('rt') else p)
+    return out
+
+
+def wishes(P):
+    """Quellen übernehmen, die in der App geändert wurden: Jeder Wunsch ist ein GitHub-Issue des Besitzers mit dem Titel "Neue Quelle: @Name" oder
+    "Quelle entfernen: @Name". wish ist die Nummer des letzten erledigten, out sind die entfernten Leaker, sie kommen auch als Repost nicht mehr
+    auf die Seite. Antwortet GitHub nicht oder ist etwas unlesbar, bleibt alles, wie es ist, und der nächste Lauf holt es nach."""
+    code, body = get(WISHES)
+    try:
+        todo = sorted((w['number'], w['title'].strip()) for w in json.loads(body) if w['user']['login'] == OWNER and w['number'] > P['wish'])
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return print(f'Quellen-Wünsche gerade nicht lesbar (HTTP {code}), das holt der nächste Lauf nach\n')
+    for n, title in todo:
+        P['wish'], m = n, re.fullmatch(r'(Neue Quelle|Quelle entfernen): @([A-Za-z0-9_]{1,15})', title)
+        if not m:
+            continue
+        add, h, out = m[1] == 'Neue Quelle', m[2].lower(), set(P['out'])
+        rest = [a for a in P['accounts'] if a['handle'].lower() != h]
+        if add and len(rest) == MAX_ACCOUNTS or not rest:
+            print(f'{title}: geht nicht, es müssen 1 bis {MAX_ACCOUNTS} Quellen sein')
+            continue
+        if not add:
+            P['accounts'], P['posts'] = rest, without(P['posts'], h, {a['handle'] for a in rest})
+        elif len(rest) == len(P['accounts']):
+            P['accounts'].append({'handle': m[2], 'name': m[2], 'okAt': 0})
+        P['out'] = sorted(out - {h} if add else out | {h})
+        print(f'{title}: erledigt')
 
 
 def whole(s):
@@ -80,18 +117,18 @@ def accounts(acc, now):
     """Alle Accounts abfragen, wer fehlt, kommt in der nächsten Runde wieder dran. FxTwitter hat kurz nach :00, :15, :30 und :45 neue
     Kontingente: Die ganze Liste hält dann 2 bis 3 Minuten, die mit Antworten etwa 7, die mit den Bildern bis zu 11. Auf das nächste Kontingent
     wartet der Abruf nur, wenn etwas seit über 55 Minuten fehlt oder noch niemand geantwortet hat. Ein Lauf von Hand ist so meist gleich fertig."""
-    got, full, why, todo, end = {h: {} for h in HANDLES}, set(), {}, list(HANDLES), time.time() + PATIENCE
+    got, full, why, todo, end = {h: {} for h in acc}, set(), {}, list(acc), time.time() + PATIENCE
     age = lambda: (time.time() - 45) % 900  # so viele Sekunden alt sind die Kontingente
 
     def wait(h):
-        last = now - (acc.get(h) or {}).get('full' if got[h] else 'okAt', 0)
+        last = now - (acc[h].get('full' if got[h] else 'okAt') or now)
         return last < 2 * DAY and (soon and last > 33e5 or not got[h] and (near or not any(got.values())))
     for n in range(99):
         pause = PAUSES[n] if n < len(PAUSES) else min(60, 900 - age())
         if time.time() + pause > end:
             break
         time.sleep(pause)
-        with ThreadPoolExecutor(4) as ex:
+        with ThreadPoolExecutor(max(4, (len(acc) + 1) // 2)) as ex:  # auch mit vielen Quellen dauert eine Runde nicht länger
             for h, own, whole_list, err in ex.map(lambda h: account(h, WAYS[1:] if got[h] else WAYS), todo):
                 got[h].update(own)
                 why[h] = err
@@ -102,7 +139,7 @@ def accounts(acc, now):
         soon = near or time.time() + 900 - age() < end  # das nächste Kontingent kommt rechtzeitig
         if not any(map(wait, todo)):
             break
-    return [(h, list(got[h].values()), h in full, why[h]) for h in HANDLES]
+    return [(h, list(got[h].values()), h in full, why[h]) for h in acc]
 
 
 def tone(im):
@@ -213,11 +250,22 @@ def twins(D, items, P):
     return {k: list(dict.fromkeys(v)) for k, v in same.items()}
 
 
+def face(h, url, img):
+    """Profilbild eines Accounts speichern, liefert den Pfad."""
+    if url.startswith('https://pbs.twimg.com/') and re.fullmatch(r'\w+', h):
+        code, body = get(re.sub(r'_(normal|bigger|200x200)\.', '_200x200.', url), 2)
+        try:
+            if code == 200:
+                Image.open(io.BytesIO(body)).convert('RGB').resize((160, 160)).save(img / f'av_{h}.webp', quality=82)
+                return f'img/av_{h}.webp'
+        except OSError:
+            pass
+
+
 def media(D, items, P):
     """Lädt Bilder und Profilbilder für Beiträge samt Zitaten; schon Vorhandenes wird wiederverwendet.
     Liefert die Beiträge, bei denen trotz mehrerer Versuche ein Bild fehlt."""
     img = D / 'img'
-    img.mkdir(exist_ok=True)
     every = [x for p in items for x in (p, p.get('q')) if x and '_u' in x]
     have = {x['id']: (x['pics'], x.get('tone')) for p in P['posts'] for x in (p, p.get('q') or {}) if x.get('pics')}
     faces = {a['handle']: a['avatar'] for a in P['accounts'] if a.get('avatar')}
@@ -237,22 +285,10 @@ def media(D, items, P):
             except OSError:
                 pass
         return x['id'], (out, col)
-
-    def face(x):
-        h, u = x['handle'], x['_a']
-        if u.startswith('https://pbs.twimg.com/') and re.fullmatch(r'\w+', h):
-            code, body = get(re.sub(r'_(normal|bigger|200x200)\.', '_200x200.', u), 2)
-            try:
-                if code == 200:
-                    Image.open(io.BytesIO(body)).convert('RGB').resize((160, 160)).save(img / f'av_{h}.webp', quality=82)
-                    return h, f'img/av_{h}.webp'
-            except OSError:
-                pass
-        return h, None
     load = {x['id']: x for x in every if x['id'] not in have}
     with ThreadPoolExecutor(8) as ex:
         have.update(ex.map(pics, load.values()))
-        faces.update(ex.map(face, {x['handle']: x for x in every if x['handle'] not in faces}.values()))
+        faces.update(ex.map(lambda x: (x['handle'], face(x['handle'], x['_a'], img)), {x['handle']: x for x in every if x['handle'] not in faces}.values()))
     listed, gaps = {a['handle'] for a in P['accounts'] if a.get('avatar')}, {i for i, x in load.items() if len(have[i][0]) < len(x['_u'])}
     for x in every:
         x['pics'], c = have[x['id']]
@@ -306,23 +342,28 @@ def message(items, old):
 
 
 def fetch(D):
-    P = json.loads((D / 'posts.json').read_text())
+    P = {'out': [], 'wish': 0, **json.loads((D / 'posts.json').read_text())}
+    (D / 'img').mkdir(exist_ok=True)
+    wishes(P)
     byid, drop = {p['id']: p for p in P['posts']}, set(P.get('drop', []))
-    now, new, acc = int(time.time() * 1000), {}, {a['handle']: a for a in P['accounts'] if a['handle'] in HANDLES}
+    now, new, acc = int(time.time() * 1000), {}, {a['handle']: a for a in P['accounts']}
     last = max((a.get('okAt') or 0 for a in P['accounts']), default=0)
     found = accounts(acc, now)
     for h, own, whole_list, why in found:
-        a = acc.setdefault(h, {'handle': h, 'name': h, 'okAt': 0})
+        a = acc[h]
         print(f'{h}: ' + (f'ok, {len(own)} Beiträge' + ('' if whole_list else ' (nur die mit Bildern)') if own else f'nicht erreichbar ({why})'))
         if own:
-            a['okAt'] = now
+            me = own[0].get('reposted_by') or own[0]['author']
+            a['okAt'], a['handle'] = now, me['screen_name']
+            if not a.get('avatar'):  # neue Quelle
+                a.update(avatar=face(a['handle'], str(me.get('avatar_url') or ''), D / 'img') or '')
         if whole_list:
             a['full'] = now
         for s in own:
             p, rt = base(s), bool(s.get('reposted_by'))
             if not rt:
                 a['name'] = p['name']
-            if p['handle'].lower() in OUT or p['id'] in drop or skip(p['text']) or p['ts'] < now - NEW_DAYS * DAY:
+            if p['handle'].lower() in P['out'] or p['id'] in drop or skip(p['text']) or p['ts'] < now - NEW_DAYS * DAY:
                 continue
             if p['id'] not in byid:
                 p['st'] = status(p['text'])
@@ -330,10 +371,12 @@ def fetch(D):
                 if q:
                     p['q'] = q
                 byid[p['id']] = new[p['id']] = p
-            if rt and p['handle'].lower() != h.lower() and h not in byid[p['id']].setdefault('rt', []):
-                byid[p['id']]['rt'].append(h)
+            if rt and p['handle'].lower() != h.lower() and a['handle'] not in byid[p['id']].setdefault('rt', []):
+                byid[p['id']]['rt'].append(a['handle'])
+    for i in sorted(new, key=lambda i: -new[i]['ts'])[MAX_NEW:]:
+        del new[i]
     ok = sum(bool(own) for _, own, _, _ in found)
-    print(f'\n{ok} von {len(HANDLES)} Accounts erreicht')
+    print(f'\n{ok} von {len(acc)} Accounts erreicht')
     if not ok and now - last > ALARM_H * HOUR:
         print(f'MELDEN: seit {(now - last) / HOUR:.0f} Stunden kein Account erreichbar')
     known = {p['id']: keys(p)[0] for p in P['posts']}
@@ -342,10 +385,6 @@ def fetch(D):
             print(f"[{p['id']}] @{p['handle']}: Bild lädt nicht, kommt im nächsten Lauf wieder dran")
             del new[p['id']]
     same = twins(D, new.values(), P) if new else {}
-    for a in acc.values():  # Profilbild neuer Leaker
-        f = next((p['avatar'] for p in new.values() if p['handle'] == a['handle'] and p.get('avatar')), None)
-        if f and not a.get('avatar'):
-            a['avatar'] = f
     posts = sorted(new.values(), key=lambda p: -p['ts'])
     P['accounts'] = list(acc.values())
     P['_checked'] = now

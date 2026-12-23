@@ -9,4 +9,10 @@ Web-App mit aktuellen Leaks zu EA FC und Ultimate Team, fürs iPhone gestaltet. 
 
 Neue Leaks kommen stündlich, der Lauf startet zur Minute 31, kurz nachdem die Quelle ihr 15-Minuten-Kontingent erneuert. Ändert sich das, in `index.html` auch `dueAt` anpassen, sonst stimmt die Angabe „Nächstes Update“ nicht.
 
+## Quellen ändern
+
+Im Tab „Quellen“ auf „Bearbeiten“: Minus und Plus öffnen ein ausgefülltes Issue mit dem Titel `Quelle entfernen: @Name` oder `Neue Quelle: @Name`. Der nächste Lauf übernimmt es, wenn es vom Besitzer des Repositorys stammt (`wishes` in `tools/update.py`). Den Stand hält `posts.json`: `accounts` sind die Quellen (höchstens 15), `out` die entfernten Leaker, sie kommen auch als Repost nicht mehr, `wish` ist die Nummer des letzten erledigten Issues. Offene Issues dürfen stehen bleiben.
+
+## Von Hand ändern
+
 Wer `posts.json` von Hand ändert, muss auch `checkedAt` (und `okAt` der Leaker) um mindestens 1 erhöhen. Geräte übernehmen nur Daten, die neuer sind als ihre eigenen.
