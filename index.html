@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,shrink-to-fit=no,viewport-fit=cover">
 <title>EA FC Leaks</title>
 <meta name="description" content="Aktuelle EA-FC- und Ultimate-Team-Leaks von X auf einen Blick">
 <meta name="robots" content="noindex,nofollow">
@@ -35,11 +35,12 @@
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#000,#fff);--dim:light-dark(#3c3c43c2,#ebebf5ad);--fill:light-dark(#7878801f,#7676803d);--line:light-dark(#3c3c4329,#54545899);--hot:light-dark(#d70f37,#ff4660);--pill:light-dark(#d70f37,#e0193f);--gap:16px;--side:max(var(--gap),env(safe-area-inset-left,0px),env(safe-area-inset-right,0px),calc(50vw - 590px + var(--gap)));
 --glass:light-dark(#ffffffb8,#232327b3);--rim:light-dark(#fff,#ffffff80);--rim2:light-dark(#ffffff59,#ffffff14);--lens:light-dark(#00000012,#ffffff24);
---ease:cubic-bezier(.32,.72,0,1);--spring:cubic-bezier(.3,1.35,.5,1);--font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif}
-@supports(transition-timing-function:linear(0,1)){:root{--spring:linear(0,.036 2.6%,.143 5.6%,.62 14.9%,.813 19.6%,.943 24.6%,1.018 30.2%,1.042 34.7%,1.046 40%,1.012 57%,1.001 72%,1)}}
+--ease:cubic-bezier(.32,.72,0,1);--spring:cubic-bezier(.37,1.27,0,1.01);--font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html{-webkit-text-size-adjust:100%;background:var(--bg);overscroll-behavior-y:contain}html.lock{overflow:hidden}html,body{overflow-anchor:none}
-body{margin:0;color:var(--ink);font:15px/1.38 var(--font);letter-spacing:-.012em;overflow-x:clip;touch-action:pan-x pan-y;padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(98px + env(safe-area-inset-bottom,0px));-webkit-font-smoothing:antialiased}
+/* overflow-x auch hier: Sonst zählt mit, was beim Tabwechsel über den Rand gleitet, und iOS verkleinert so lange die ganze Seite.
+   Mit position:relative am body gilt das auch für Bilder, die von einer Karte am Rand losfliegen */
+html{-webkit-text-size-adjust:100%;background:var(--bg);overscroll-behavior-y:contain;overflow-x:clip}html.lock{overflow:hidden}html,body{overflow-anchor:none}
+body{position:relative;margin:0;color:var(--ink);font:15px/1.38 var(--font);letter-spacing:-.012em;overflow-x:clip;touch-action:pan-x pan-y;padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(98px + env(safe-area-inset-bottom,0px));-webkit-font-smoothing:antialiased}
 button,input{font:inherit;letter-spacing:inherit;color:inherit}button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 /* Fokusrahmen nur bei Tastaturbedienung: Safari zeigt ihn sonst auch nach dem Schließen eines Leaks per Finger */
 :focus{outline:none}.keys :focus-visible{outline:3px solid var(--hot);outline-offset:2px}
@@ -123,8 +124,11 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 @keyframes turn{from{transform:rotate(-90deg)}to{transform:rotate(270deg)}}@keyframes beat{from{transform:scale(.86)}to{transform:scale(1.1)}}
 .stack{display:flex;padding-left:10px;flex:none}.stack .av{width:22px;height:22px;box-shadow:0 0 0 1.5px var(--bg);margin-left:-7px}.f .stack .av{width:18px;height:18px;box-shadow:0 0 0 1.5px var(--card)}.f .stack,.hero .stack{padding-left:7px}.f span.stack{flex:none}.hero .stack .av{box-shadow:none}
 
-/* Jede Ansicht bleibt fertig aufgebaut liegen, ein Tabwechsel schaltet nur um. .out ist die gehende Ansicht während der Überblendung */
-.pane{display:flow-root}.pane.off{position:absolute;left:max(var(--gap),env(safe-area-inset-left,0px));right:max(var(--gap),env(safe-area-inset-right,0px));height:0;overflow:hidden;visibility:hidden;pointer-events:none}.pane.out{overflow:visible;visibility:visible}
+/* Jede Ansicht bleibt fertig aufgebaut liegen, ein Tabwechsel schaltet nur um. .pre ist die nächste Ansicht, solange der Finger noch auf
+   ihrem Tab liegt, .out die gehende während der Überblendung, .past ist sie danach, bis alles steht: Das Verstecken kostet Rechenzeit.
+   .own gibt dem, was sich bewegt, eine eigene Grafikebene */
+.pane{display:flow-root}.pane.off{position:absolute;left:max(var(--gap),env(safe-area-inset-left,0px));right:max(var(--gap),env(safe-area-inset-right,0px));height:0;overflow:hidden;visibility:hidden}
+.pane.pre,.pane.out{height:auto;overflow:visible;visibility:visible}.pane.past{visibility:visible}.pane.pre{opacity:.001}.own{will-change:transform,opacity}
 /* Startseite */
 #themes .tm:active{opacity:.6}.more svg{width:16px;height:16px;color:var(--dim);stroke-width:2.6;flex:none}
 .hdr h2{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:700}#hero .hdr{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin-top:4px}#hero .hero{padding-top:0}
@@ -259,15 +263,13 @@ dialog:not(.plain) .info{grid-area:i;align-self:end;width:auto;max-height:calc(1
 <div id="amb" aria-hidden="true"><i class="soft"></i><i class="soft"></i></div><div id="rim"></div><div id="lid"></div><div id="pull" class="glass" role="status"><i><svg class="ring" viewBox="0 0 34 34"><circle cx="17" cy="17" r="14.500"/><circle cx="17" cy="17" r="14.500" pathLength="1"/></svg><svg class="bolt" viewBox="0 0 24 24"><use href="#i-new"/></svg><svg class="ok" viewBox="0 0 24 24"><path/></svg></i><b></b></div><div id="foot"></div>
 <main class="wrap">
 <header class="top"><h1 id="title">EA FC Leaks</h1><p id="state" aria-live="polite">Lade Leaks …</p></header>
-<div class="find glass" id="find" hidden><svg><use href="#i-find"/></svg><input id="q" type="search" placeholder="Spieler, Promo oder SBC" aria-label="Leaks durchsuchen" autocomplete="off" enterkeyhint="search"><button class="ic" id="qx" aria-label="Suche leeren" hidden><svg><use href="#i-x"/></svg></button></div>
-<div class="row edge" id="who" role="group" aria-label="Nach Leaker filtern" hidden></div>
 <section class="pane" id="p-start"><div id="hero"><div class="hdr"><h2>Neue Leaks</h2></div><div class="sk edge" aria-hidden="true"><i></i><i></i></div><div class="sk edge" aria-hidden="true"><i></i><i></i></div></div><section id="trends" hidden></section><section id="themes"></section></section>
 <section class="pane off" id="p-neu"><div id="bar"><button class="glass" id="tag" data-tag="" hidden></button><div class="glass" id="seg"><div class="row" id="topics" role="group" aria-label="Nach Thema filtern"><i class="thumb"></i></div></div></div>
 <div id="f-neu"></div></section>
-<section class="pane off" id="p-bilder"><div id="f-bilder"></div></section>
+<section class="pane off" id="p-bilder"><div class="row edge" id="who" role="group" aria-label="Nach Leaker filtern"></div><div id="f-bilder"></div></section>
 <section class="pane off" id="p-gemerkt"><div id="f-gemerkt"></div></section>
 <section class="pane off" id="p-quellen"><div id="f-quellen"></div></section>
-<section class="pane off" id="p-suche"><div id="f-suche"></div></section>
+<section class="pane off" id="p-suche"><div class="find glass" id="find"><svg><use href="#i-find"/></svg><input id="q" type="search" placeholder="Spieler, Promo oder SBC" aria-label="Leaks durchsuchen" autocomplete="off" enterkeyhint="search"><button class="ic" id="qx" aria-label="Suche leeren" hidden><svg><use href="#i-x"/></svg></button></div><div id="f-suche"></div></section>
 </main>
 <div id="dock"><nav class="glass" aria-label="Bereiche" id="nav"><i class="thumb"></i></nav><button class="glass" id="mini" aria-label="Leiste zeigen" tabindex="-1"></button><button class="glass" id="go" data-view="suche" aria-label="Suche"><svg aria-hidden="true"><use href="#i-find"/></svg></button></div>
 <dialog id="box" aria-label="Geöffneter Leak" aria-modal="true"><div id="dim"></div><div id="sheet" tabindex="-1" autofocus><i class="soft" id="back"></i><div class="bar"><button class="ic glass" id="close" aria-label="Schließen"><svg><use href="#i-x"/></svg></button><span id="num"></span><div id="cast" class="cast row" role="group" aria-label="Leaker"></div><span></span></div><div class="row" id="slides"></div><div id="dots" aria-hidden="true"></div><div class="info glass" id="info"></div></div><div id="full" hidden><div id="fbg"></div><div id="reel"></div><button class="ic" id="fclose" aria-label="Vollbild schließen"><svg><use href="#i-x"/></svg></button><span id="fnum"></span></div></dialog><div id="fly" hidden><span><img alt="" decoding="sync"></span><span><img alt="" decoding="sync"></span></div>
@@ -358,12 +360,15 @@ const pour=(el,ps,{all,top='',tail=''}={})=>{const stop=()=>{cancelAnimationFram
  let off=el.parentElement.id!=='p-'+view;const run=n=>{const from=i,put=[];for(;i<ps.length&&i<from+n;i++){const k=day(ps[i].ts);if(k!==k0){let d=el.days.get(k);if(!d){d=[make1(`<h2 class="day">${esc(k)}</h2>`),make1(`<div class="cols">${'<div></div>'.repeat(cols)}</div>`)];el.days.set(k,d)}out.push(...d);lists.set(d[1],L=Array.from({length:cols},()=>[]));k0=k;c=0}const a=piece(el,ps[i].id,card(ps[i]));L[c++%cols].push(a);put.push(a)}
   if(i>=ps.length&&tail)out.push(make1(tail));for(const[b,l]of lists)l.forEach((x,j)=>weave(b.children[j],x));weave(el,out);
   if(off)put.at(-1)?.getBoundingClientRect()},
- more=()=>{run(off?3:6);if(i<ps.length)el.job=requestAnimationFrame(more);else el.rush=null};run(all?1e9:off?3:9*cols);if(i<ps.length){el.wait=setTimeout(more,60);
+ // Nicht mitten in einen Tipp hinein: Käme dabei eine Karte dazu, schickte Safari keinen Klick. Wird gescrollt, geht es weiter
+ more=()=>{if(!off&&moved===touched&&performance.now()-touched<400){el.wait=setTimeout(more,80);return}run(off?3:6);if(i<ps.length)el.job=requestAnimationFrame(more);else el.rush=null};run(all?1e9:off?3:9*cols);if(i<ps.length){el.wait=setTimeout(more,60);
   // Wird die Ansicht geöffnet, bevor sie fertig ist: gleich so weit füllen, wie man sieht
-  el.rush=all=>{off=false;run(all?1e9:Math.max(6,9*cols-i));if(i>=ps.length)stop()}}};
+  el.rush=all=>{off=false;const n=all?1e9:9*cols-i;if(n>0)run(n);if(i>=ps.length)stop()}}};
 const nn=(ps,pre='')=>{const n=ps.filter(unread).length;return n?`${pre}<span class="nn">${n} neu</span>`:''};
 const trends=()=>leaks.filter(trend).sort((a,b)=>b.hot-a.hot),hotIds=()=>leaks.filter(trend).map(l=>l.id).join();
 const calm=matchMedia('(prefers-reduced-motion:reduce)'),pace=()=>calm.matches?'auto':'smooth';
+// Eingeblendet wird ab .001: Was vorher ganz durchsichtig war, gilt in Safari als eben erst aufgetaucht, und ein Tipp darauf ginge verloren
+const IN=[.001,1];
 // Animationen stehen auf dem ersten Bild, bis Safari alles gezeichnet hat, und laufen dann los. Sonst fehlt der Anfang der Bewegung
 const roll=(as,n=2)=>{for(const a of as)a.pause();const t=()=>{if(n-->0)return requestAnimationFrame(t);for(const a of as)if(a.playState==='paused')a.play()};t();return as};
 // Inhalt ändern, ohne dass etwas blinkt: Was bleibt, gleitet von der alten an die neue Stelle, was dazukommt, blendet dort ein,
@@ -375,7 +380,7 @@ const shift=(el,sel,change)=>{if(calm.matches)return change();for(const r of el.
  if(gone.length){const g=document.createElement('div');g.className='gone';for(const e of gone){const r=was.get(e),c=e.cloneNode(true);c.style.cssText+=`;position:absolute;margin:0;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px${e.edge?';border-radius:'+e.edge:''}`;for(const m of c.querySelectorAll('img')){m.loading='eager';m.decoding='sync'}g.append(c)}document.body.append(g);const a=g.animate({opacity:[1,0]},{duration:170,easing:'ease-out',fill:'forwards'});a.onfinish=()=>g.remove();as.push(a)}
  for(const e of el.querySelectorAll(sel)){const r=e.getBoundingClientRect(),o=was.get(e);if(!r.width||r.left>W||r.right<0)continue;const x=o?o.left-r.left:0,y=o?o.top-r.top:0,near=o&&Math.abs(y)<H*.9&&(o.top<H&&o.bottom>0||r.top<H);
   if(r.top>H&&!(o&&o.top<H)||r.bottom<0&&!(o&&o.bottom>0))continue;if(near){if(Math.abs(x)>.5||Math.abs(y)>.5)as.push(e.glide=e.animate({transform:[`translate3d(${x}px,${y}px,0)`,'none']},{duration:460,easing:SPRING}))}
-  else as.push(e.glide=e.animate({opacity:[0,1],transform:['translate3d(0,6px,0)','none']},{duration:260,easing:'ease-out'}))}
+  else as.push(e.glide=e.animate({opacity:IN,transform:['translate3d(0,6px,0)','none']},{duration:260,easing:'ease-out'}))}
  roll(as,1)};
 const PIECES={start:'#hero>*,#trends,#themes',bilder:'.tile,.empty',quellen:'#f-quellen>*'},parts=v=>PIECES[v]||'article,.day,.empty,.all';
 const empty=(i,a,b)=>`<p class="empty">${ico(i)}<b>${a}</b>${b}</p>`;
@@ -402,7 +407,7 @@ const softs=new Map,paint=(img,dark,flip)=>{const W=img.naturalWidth,H=img.natur
  const q=g.map(c=>rich(c.slice(0,3).map(v=>v/(c[3]||1)),dark)),a=new Float32Array(FINE*18);for(let r=0;r<6;r++)for(let i=0;i<FINE;i++)for(const[c,v]of BLUR[i])for(let z=0;z<3;z++)a[(r*FINE+i)*3+z]+=q[r*6+c][z]*v;
  k.width=k.height=FINE;const o=x.createImageData(FINE,FINE);for(let j=0;j<FINE;j++)for(let i=0;i<FINE;i++){const p=(j*FINE+i)*4;for(let z=0;z<3;z++){let t=0;for(const[c,v]of BLUR[j])t+=a[(c*FINE+i)*3+z]*v;o.data[p+z]=t}o.data[p+3]=255}x.putImageData(o,0,0);return k.toDataURL()};
 const soft=(el,img,{dark=0,flip=0}={})=>{const key=img.src+dark+flip;let u=softs.get(key);if(!u){softs.set(key,u=paint(img,dark,flip));if(softs.size>60)softs.delete(softs.keys().next().value)}el.style.backgroundImage=`url(${u})`;el.classList.add('on')};
-document.addEventListener('load',e=>{const m=e.target;if(m.tagName!=='IMG'||cur||calm.matches||!m.matches('.th img,.tile img,.tm img,.hero .pic,.stage img[data-m]'))return;const t=performance.getEntriesByName(m.currentSrc).pop();if(t&&t.duration>120&&performance.now()-t.responseEnd<400)m.animate({opacity:[0,1]},{duration:240,easing:'ease-out'})},true);
+document.addEventListener('load',e=>{const m=e.target;if(m.tagName!=='IMG'||cur||calm.matches||!m.matches('.th img,.tile img,.tm img,.hero .pic,.stage img[data-m]'))return;const t=performance.getEntriesByName(m.currentSrc).pop();if(t&&t.duration>120&&performance.now()-t.responseEnd<400)m.animate({opacity:IN},{duration:240,easing:'ease-out'})},true);
 let mood='';const ambient=f=>{if(!f||f===mood)return;mood=f;const m=new Image;m.onload=()=>{if(mood!==f)return;const[a,b]=$('amb').children,nx=a.classList.contains('on')?b:a,old=nx===a?b:a;later(()=>{soft(nx,m);old.classList.remove('on')})};m.src=f};
 // Jede Ansicht merkt sich, wofür sie gebaut wurde (sig), und wird nur neu gebaut, wenn sich daran etwas geändert hat
 const sig={};let ver=0;const same=(k,...v)=>{const n=v.join('|');if(sig[k]===n)return true;sig[k]=n;return false};
@@ -446,12 +451,11 @@ const make=(v,all)=>{const el=$('f-'+v),mine=mineOf(),idle=()=>{if(v===view)el.r
  else if(v==='quellen'){if(!same(v,ver,today(),ids(un),checked,accs.map(a=>a.okAt)))drawSources(el)}
  else if(v==='gemerkt'){if(same(v,ver,today(),ids(saved),ncol(),hotIds()))return idle();const ps=[...leaks.filter(p=>saved.has(p.id)),...Object.values(keep).filter(p=>saved.has(p.id)&&!leaks.some(x=>x.id===p.id)).map(kept)].sort((a,b)=>b.ts-a.ts);pour(el,ps,{all,tail:ps.length?'':empty('save','Noch nichts gemerkt','Tippe bei einem Leak auf das Lesezeichen, dann findest du ihn hier wieder.')})}
  else{const q=fold($('q').value.trim()),w=q.split(/\s+/);if(same(v,ver,today(),q,ncol(),hotIds()))return idle();const ps=q?leaks.filter(p=>w.every(x=>(p.dig??=fold(hay(p))).includes(x))):leaks;pour(el,ps,{all,tail:ps.length?'':empty('find','Kein Treffer','Prüfe die Schreibweise. Namen, die nur auf einem Bild stehen, findet die Suche nicht.')})}};
-const drawWho=()=>{const w=$('who');w.hidden=view!=='bilder';
- if(!same('who',ver))w.innerHTML=`<button data-who=""><i>${ico('new')}</i><span>Alle</span></button>`+accs.filter(a=>leaks.some(l=>l.hs.includes(a.handle)||l.rt.includes(a.handle))).map(a=>`<button data-who="${esc(a.handle)}"><i>${a.avatar?`<img src="${esc(a.avatar)}" alt="">`:''}</i><span>${esc(a.handle)}</span></button>`).join('');
+const drawWho=()=>{const w=$('who');if(!same('who',ver))w.innerHTML=`<button data-who=""><i>${ico('new')}</i><span>Alle</span></button>`+accs.filter(a=>leaks.some(l=>l.hs.includes(a.handle)||l.rt.includes(a.handle))).map(a=>`<button data-who="${esc(a.handle)}"><i>${a.avatar?`<img src="${esc(a.avatar)}" alt="">`:''}</i><span>${esc(a.handle)}</span></button>`).join('');
  const hot=new Set(leaks.filter(unread).flatMap(l=>l.hs));for(const b of w.children){const h=b.dataset.who;b.setAttribute('aria-pressed',who===h);b.classList.toggle('fresh',hot.has(h))}};
 const state=()=>{const next=$('due');if(next)next.textContent=due();const home=view==='neu',start=view==='start'||view==='quellen',t=home&&who?`von ${accs.find(a=>a.handle===who)?.name||who}`:home||start?`Stand: ${day(checked)}, ${time(checked)} Uhr${late()?' · Update verspätet':''}`:view==='bilder'?`${$('f-bilder').querySelectorAll('.tile').length} Bilder der letzten 7 Tage`:view==='gemerkt'?'Auf diesem Gerät gespeichert':'Alle Leaks der letzten 7 Tage';if($('state').textContent!==t)$('state').textContent=t};
 function draw(all){
- const tab=TABS.find(t=>t[0]===view);$('title').textContent=tab[3];$('find').hidden=view!=='suche';
+ const tab=TABS.find(t=>t[0]===view);$('title').textContent=tab[3];
  if(!same('tag',who)){$('tag').hidden=!who;$('tag').innerHTML=`${av(who)||esc(who)}${ico('x')}`;$('tag').setAttribute('aria-label',`Filter ${who} entfernen`)}
  if(!same('mini',view)){$('mini').innerHTML=ico(tab[2]);$('mini').dataset.view=view}
  for(const b of document.querySelectorAll('#dock [data-view]'))b.dataset.view===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
@@ -536,12 +540,12 @@ const pick=h=>{if(!cur||busy||F||h===cur.h||!cur.hs.includes(h))return;arrive();
  cur.h=h;cur.pics=cur.all.filter(x=>cur.ps[x.n].handle===h);
  for(const b of sheet.querySelectorAll('[data-pick]')){const on=b.dataset.pick===h;b.setAttribute('aria-pressed',on);if(on){const c=b.parentElement;c.scrollTo({left:b.offsetLeft-(c.clientWidth-b.offsetWidth)/2,behavior:pace()})}}
  tell();if(!isPlain()){fill(0);fit();sl.scrollLeft=0;idx=-1;count();if(cur.pics.length)near(0,shot)}
- if(calm.matches)return;const now=el.offsetHeight,slide=(e,x)=>{e.getAnimations().forEach(a=>a.cancel());return e.animate({opacity:[0,1],transform:[`translate3d(${d*x}px,0,0)`,'none']},{duration:420,easing:SPRING})};
+ if(calm.matches)return;const now=el.offsetHeight,slide=(e,x)=>{e.getAnimations().forEach(a=>a.cancel());return e.animate({opacity:IN,transform:[`translate3d(${d*x}px,0,0)`,'none']},{duration:420,easing:SPRING})};
  if(was!==now)gone.push(el.grow=el.animate({height:[was+'px',now+'px']},{duration:420,easing:'cubic-bezier(.32,.72,0,1)'}));gone.push(slide($('tell'),16));if(!isPlain())gone.push(slide(sl,32));roll(gone)};
 
 // Leiste und Textkarte kommen gestaffelt nach dem Bild herein und gehen beim Schließen zuerst, so liegen nie zwei Texte übereinander
-const trim=()=>[[box.querySelector('.bar'),-14],[$('info'),34],[$('dots'),0]],dress=on=>{if(calm.matches)return;for(const[e,y]of trim()){const o=on?0:+getComputedStyle(e).opacity;e.getAnimations().forEach(a=>a!==e.grow&&a.cancel());if(on){e.animate({opacity:[0,1]},{duration:200,delay:110,easing:'ease-out',fill:'backwards'});if(y)e.animate({transform:[`translate3d(0,${y}px,0)`,'none']},{duration:480,delay:50,easing:SPRING,fill:'backwards'})}else e.animate({opacity:[o,0]},{duration:90,easing:'ease-out',fill:'forwards'})}};
-function open(id,i,el){bye();const p=find(id);if(!p||cur)return;const x0=p.all[i];p.h=p.ps[x0?.n||0].handle;p.pics=p.all.filter(x=>p.ps[x.n].handle===p.h);p.from=x0?.f;i=Math.max(0,p.pics.indexOf(x0));cur=p;p.was=un.has(id);read(id);idx=-1;busy=false;dy=0;const n=p.all.length;
+const trim=()=>[[box.querySelector('.bar'),-14],[$('info'),34],[$('dots'),0]],dress=on=>{if(calm.matches)return;for(const[e,y]of trim()){const o=on?0:+getComputedStyle(e).opacity;e.getAnimations().forEach(a=>a!==e.grow&&a.cancel());if(on){e.animate({opacity:IN},{duration:200,delay:110,easing:'ease-out',fill:'backwards'});if(y)e.animate({transform:[`translate3d(0,${y}px,0)`,'none']},{duration:480,delay:50,easing:SPRING,fill:'backwards'})}else e.animate({opacity:[o,0]},{duration:90,easing:'ease-out',fill:'forwards'})}};
+function open(id,i,el){bye();const p=find(id);if(!p||cur)return;leave?.();const x0=p.all[i];p.h=p.ps[x0?.n||0].handle;p.pics=p.all.filter(x=>p.ps[x.n].handle===p.h);p.from=x0?.f;i=Math.max(0,p.pics.indexOf(x0));cur=p;p.was=un.has(id);read(id);idx=-1;busy=false;dy=0;const n=p.all.length;
  src=el?.querySelector('.pic')||(el?.closest('article')||el)?.querySelector('.th img,.stage img,:scope>img');
  box.classList.toggle('plain',!n);info();fill(i);
  document.documentElement.classList.add('lock');box.show();bars(n);fit();sl.scrollLeft=i*sl.clientWidth;count();
@@ -639,23 +643,41 @@ box.onkeydown=e=>{const d=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0;if(d){
 let drilled=false;const drill=()=>{const l=leaks.find(l=>l.all.length);if(drilled||!l)return;if(cur||document.hidden||performance.now()-moved<500)return void setTimeout(drill,900);drilled=true;const p=cur=find(l.id);p.h=p.hs[0];p.pics=p.all.filter(x=>p.ps[x.n].handle===p.h);
  box.style.visibility='hidden';info();sl.innerHTML='<div><img alt=""></div>';box.setAttribute('open','');fit();box.removeAttribute('open');box.style.visibility='';sl.innerHTML=$('info').innerHTML=$('cast').innerHTML='';cur=null};
 // Ansicht wechseln, Scrollstand je Ansicht merken
-const SPRING=CSS.supports('transition-timing-function','linear(0,1)')?'linear(0,.036 2.6%,.143 5.6%,.62 14.9%,.813 19.6%,.943 24.6%,1.006 30.2%,1.016 36%,1.01 45%,1.002 60%,1)':'cubic-bezier(.2,.9,.25,1)';
-// Die alte Ansicht blendet an ihrer Stelle aus, die neue gleitet aus der Richtung ihres Tabs herein. Ein neuer Tipp bricht das sauber ab
-let leave=null;const enter=(els,x)=>els.filter(e=>e&&!e.hidden).map(e=>e.animate(e.id==='bar'?{opacity:[0,1]}:{opacity:[0,1],transform:[`translate3d(${x}px,0,0)`,'none']},{duration:e.id==='bar'?200:420,easing:e.id==='bar'?'ease-out':SPRING}));
-const show=(v,y)=>{leave?.();const from=view,old=$('p-'+from),top=old.getBoundingClientRect().top,base=document.querySelector('.wrap').getBoundingClientRect().top+scrollY,ix=k=>TABS.findIndex(t=>t[0]===k),dir=Math.sign(ix(v)-ix(from)),hadWho=!$('who').hidden,quiet=calm.matches||v===from;pos[from]=scrollY;view=v;const to=y??pos[v]??0;
- // .out schon vor dem Umschalten: So ändert sich für den Inhalt der gehenden Ansicht nichts, und Safari berechnet ihn nicht neu
- if(!quiet)old.classList.add('out');recount();draw(to>0);scrollTo(0,to);
- if(quiet)return;old.style.top=top-base+scrollY+'px';
- const a=old.animate({opacity:[1,0],transform:['none',`translate3d(${-dir*16}px,0,0)`]},{duration:150,easing:'ease-out',fill:'forwards'}),x=dir*26;leave=()=>{leave=null;a.cancel();old.classList.remove('out');old.style.top='';for(const e of[$('p-start'),$('who'),$('bar'),...TABS.slice(1).map(t=>$('f-'+t[0]))])e.getAnimations().forEach(n=>n.cancel())};a.onfinish=()=>{a.cancel();old.classList.remove('out');old.style.top=''};
- roll([a,...enter([v==='start'?$('p-start'):$('f-'+v),v==='neu'&&$('bar'),!hadWho&&$('who')],x)]);if(v!=='suche')pop(document.querySelector(`#nav [data-view=${v}] svg`),.82)};
-const BOUNCE=SPRING.startsWith('linear')?'linear(0,.12 5%,.62 15%,1.08 28%,1.13 34%,1.03 50%,.99 62%,1)':'cubic-bezier(.3,1.5,.5,1)',pop=(e,s)=>{if(e&&!calm.matches)e.animate({transform:[`scale(${s})`,'none']},{duration:520,easing:BOUNCE})};
+// Alle Federn als cubic-bezier: Kurven mit linear(...) rechnet Safari Bild für Bild im Hauptthread, diese hier laufen im Grafikprozess
+const SPRING='cubic-bezier(.36,1.23,0,1)',BOUNCE='cubic-bezier(.48,1.78,.04,.86)',GLIDE='cubic-bezier(.22,.14,.22,1)';
+// Beim Tabwechsel blendet die alte Ansicht an ihrer Stelle aus, die neue gleitet aus der Richtung ihres Tabs herein. Glas blendet nur
+const glass=e=>e.matches('.glass,#bar'),moving=v=>v==='neu'||v==='suche'?[...$('p-'+v).children]:[$('p-'+v)],below=e=>e.getBoundingClientRect().top-e.parentElement.getBoundingClientRect().top;
+const own=a=>{for(const e of document.querySelectorAll('.own'))if(!a.includes(e))e.classList.remove('own');for(const e of a)if(!glass(e))e.classList.add('own')};
+// Schon beim Auflegen des Fingers wird die Ansicht hinter dem Tab an ihrem Platz fertig gezeichnet, noch unsichtbar. Beim Loslassen muss sich
+// dann nur noch etwas bewegen. Sonst fiele das Zeichnen in die ersten Bilder der Bewegung, und die wären nicht zu sehen
+let leave=null,primed=null;const flow=new Map;
+const unprime=()=>{if(!primed)return;const P=$('p-'+primed.v);primed=null;P.classList.remove('pre');P.style.top='';if(!leave)own([])};
+const prime=v=>{const P=$('p-'+v);if(v===view||cur||calm.matches||!posts.length||P.classList.contains('out'))return;unprime();const was=neu;neu=new Set(un);make(v);$('f-'+v)?.rush?.(pos[v]>0);neu=was;ticks(P);
+ P.style.top=below($('p-'+view))+scrollY-(pos[v]??0)+'px';P.classList.add('pre');own([...moving(view),...moving(v)]);const n=primed={v,set:false};requestAnimationFrame(()=>requestAnimationFrame(()=>n.set=true))};
+const show=(v,y)=>{const from=view,A=$('p-'+from),B=$('p-'+v),quiet=calm.matches||v===from,set=primed?.v===v&&primed.set,to=y??pos[v]??0,ix=k=>TABS.findIndex(t=>t[0]===k),dir=Math.sign(ix(v)-ix(from)),
+ // Mitten in der Bewegung weitergetippt: Jede Ansicht macht dort weiter, wo sie gerade steht. Gerechnet statt abgelesen, denn am Ende einer
+ // Bewegung nennt Safari kurz veraltete Werte
+ at=new Map([...flow].map(([e,now])=>[e,now()]));leave?.();
+ if(primed?.v!==v)unprime();primed=null;if(!quiet)own([...moving(from),...moving(v)]);const y0=scrollY,top=below(A);pos[from]=y0;view=v;
+ // Beide auf einen Schlag umschalten: So bleiben sie durchgehend sichtbar, und ihr Inhalt wird nicht neu berechnet
+ if(!quiet)A.classList.add('off','out');B.classList.remove('off','pre');B.style.top='';recount();draw(to>0);scrollTo(0,to);
+ // Der Sprung an den gemerkten Stand ist kein Scrollen: Die Leiste bleibt offen, sonst klappte sie mitten im Wechsel ein
+ ly=scrollY;run=0;const bc=document.body.classList;bc.remove('min');bc.toggle('far',ly>150);
+ if(quiet)return;A.style.top=top+scrollY-y0+'px';const X=x=>`translate3d(${x}px,0,0)`,part=(a,p,q)=>mix(p,q,a.effect.getComputedTiming().progress??1),
+ out=moving(from).map(e=>{const[o,x]=at.get(e)||[1,0],z=x-dir*12,a=e.animate(glass(e)?{opacity:[o,0]}:{opacity:[o,0],transform:[X(x),X(z)]},{duration:130,easing:'ease-in',fill:'forwards'});flow.set(e,()=>[part(a,o,0),part(a,x,z)]);return a}),
+ come=moving(v).flatMap(e=>{const[o,x]=at.get(e)||[IN[0],dir*28],a=[e.animate({opacity:[o,1]},{duration:150,easing:'ease-out'})];if(!glass(e))a.push(e.animate({transform:[X(x),'none']},{duration:380,easing:GLIDE}));flow.set(e,()=>[part(a[0],o,1),part(a.at(-1),x,0)]);return a});
+ leave=()=>{leave=null;flow.clear();A.classList.remove('out','past');A.style.top='';for(const a of[...out,...come])a.cancel();if(!primed)own([])};
+ out.at(-1).onfinish=()=>{A.classList.replace('out','past');A.style.top=''};come.at(-1).onfinish=()=>leave?.();
+ roll([...out,...come],set?1:2);if(v!=='suche')pop(document.querySelector(`#nav [data-view=${v}] svg`),.82)};
+const pop=(e,s)=>{if(e&&!calm.matches)e.animate({transform:[`scale(${s})`,'none']},{duration:520,easing:BOUNCE})};
 const refilter=then=>shift($('p-'+view),parts(view),()=>{draw();then?.()});
 // Filter wechseln. Wer weiter unten steht, beginnt oben in der neuen Liste
 const choose=t=>{topic=t;recount();const top=()=>$('f-neu').getBoundingClientRect().top+scrollY-62,far=scrollY>top();refilter(()=>{if(far||scrollY>top())scrollTo(0,Math.max(0,top()))})};
 // Alle als gelesen markieren (mit Leaker-Filter nur seine). Acht Sekunden lang lässt sich das an derselben Stelle zurücknehmen
 let undoT=0;const readAll=()=>{const a=mineOf().filter(unread).map(l=>l.id);see(a);undo=a.length?a:null;clearTimeout(undoT);undoT=setTimeout(()=>{undo=null;const b=document.querySelector('[data-undo]');if(b)b.animate({opacity:[1,0]},{duration:250,easing:'ease-out',fill:'forwards'}).onfinish=()=>b.remove()},8000);choose('Alles')},
  unreadAll=()=>{for(const id of undo||[])known.delete(id);undo=null;keepKnown();tellUn();ver++;choose('Neu')};
-document.addEventListener('click',e=>{const a=e.target.closest('article a[href]');if(a)read(a.closest('article').dataset.id);const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(!box.contains(b))bye();
+// Was gerade ausblendet oder erst vorgezeichnet ist, nimmt keine Tipps an
+document.addEventListener('click',e=>{if(e.target.closest('.pane.off'))return e.preventDefault();const a=e.target.closest('article a[href]');if(a)read(a.closest('article').dataset.id);const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(!box.contains(b))bye();
  if(d.open)open(d.open,+d.i||0,b);
  else if('read'in d)readAll();
  else if('undo'in d)unreadAll();
@@ -663,31 +685,36 @@ document.addEventListener('click',e=>{const a=e.target.closest('article a[href]'
   // Sofort wieder angetippt: Die Karte kehrt auf halbem Weg um
   if(b.fade)return b.fade.reverse();const c=!on&&view==='gemerkt'&&!cur&&!calm.matches&&b.closest('article');if(!c)return sweep();
   const a=c.parentElement.children.length>1?c:c.parentElement,n=b.fade=a.animate({opacity:[1,0],transform:['none','scale(.96)']},{duration:180,easing:'ease-in',fill:'forwards'});n.onfinish=()=>{b.fade=null;sweep();n.cancel()}}
- else if(d.view){if(document.body.classList.contains('min')&&d.view===view){document.body.classList.remove('min');return}if(d.view===view){scrollTo({top:0,behavior:pace()});return}if(who&&d.view==='start'){pos[view]=0;const a=view;who='';show(d.view);pos[a]=0}else show(d.view);if(view==='suche')$('q').focus({preventScroll:true})}
+ else if(d.view){if(document.body.classList.contains('min')&&d.view===view){document.body.classList.remove('min');return}if(d.view===view){scrollTo({top:0,behavior:pace()});return}if(who&&d.view==='start'){pos[view]=0;const a=view;who='';show(d.view);pos[a]=0}else show(d.view);$('q')[view==='suche'?'focus':'blur']({preventScroll:true})}
  else if('who'in d){if(view!=='bilder'){who=d.who;topic='Alles';show('neu',0)}else{who=who===d.who?'':d.who;refilter()}}
  else if('tag'in d){who='';refilter(()=>scrollTo(0,0))}
  else if(d.topic&&view!=='neu'){who='';topic=d.topic;show('neu',0)}
  else if(d.topic)choose(d.topic)
 });
 
-// Finger über die Tableiste ziehen: Die Glaslinse klebt ohne Verzögerung am Finger, nur ihr anfänglicher Abstand, das Abheben und die
-// Dehnung federn. Beim Loslassen läuft die Feder vorab berechnet weiter, der Tab wechselt erst danach, damit nichts stockt
-{const nav=$('nav'),lens=nav.firstElementChild;let n=null,raf=0;
+// Finger auf der Tableiste. Den Tipp löst die Seite selbst aus: Weil schon beim Auflegen etwas gezeichnet wird, hielte Safari ihn für
+// bloßes Darüberfahren und schickte keinen Klick. Beim Ziehen klebt die Glaslinse ohne Verzögerung am Finger, nur ihr anfänglicher
+// Abstand, das Abheben und die Dehnung federn. Beim Loslassen läuft die Feder vorab berechnet weiter, der Tab wechselt erst danach
+{const nav=$('nav'),lens=nav.firstElementChild;let n=null,raf=0;const mine=l=>[...l].find(t=>t.identifier===n?.id);
 const form=(x,up,st,w,h)=>{const a=1+.05*up+st,b=1+.2*up-st*.5;return`translate3d(${x+w*(1-a)/2}px,${h*(1-b)/2}px,0) scale(${a},${b})`};
-const near=i=>{if(i===n.i)return;n.i=i;n.tabs.forEach((b,j)=>b.classList.toggle('near',j===i))};
+// Der Tab unter dem Finger, auch beim Loslassen: Das zuletzt gezeichnete Bild kann schon einen Tab hinterherhängen
+const under=o=>clamp(Math.round((o.x-o.l-o.w/2)/o.w),0,4),near=i=>{if(i===n.i)return;n.i=i;n.tabs.forEach((b,j)=>b.classList.toggle('near',j===i))};
 const tick=t=>{if(!n?.on)return;const dt=Math.min(32,t-(n.t||t-16));n.t=t;for(let q=0;q<dt;q+=4){n.gv+=(-420*n.gap-41*n.gv)*.004;n.gap+=n.gv*.004;n.uv+=(520*(1-n.up)-32*n.uv)*.004;n.up+=n.uv*.004}
  const x=clamp(n.x-n.l-n.w/2,-5,n.w*4+5),v=(x-n.px)/Math.max(8,dt);n.px=x;n.st+=(Math.min(.22,Math.abs(v)*.13)-n.st)*(1-Math.exp(-dt/55));n.at=x+n.gap;n.v=n.v*.3+v*.7;
- lens.style.transform=form(n.at,n.up,n.st,n.w,n.h);near(clamp(Math.round(x/n.w),0,4));raf=requestAnimationFrame(tick)};
+ lens.style.transform=form(n.at,n.up,n.st,n.w,n.h);near(under(n));raf=requestAnimationFrame(tick)};
 const lay=()=>{n.at=clamp(n.x-n.l-n.w/2,-5,n.w*4+5)+n.gap;lens.style.transform=form(n.at,n.up,n.st,n.w,n.h)};
 const lift=()=>{const m=new DOMMatrix(getComputedStyle(lens).transform),w=n.w;lens.run?.cancel();lens.style.width=w+'px';lens.style.opacity='';n.on=true;n.at=m.e+w*(m.a-1)/2;n.h=lens.clientHeight;n.px=clamp(n.x-n.l-w/2,-5,w*4+5);n.gap=m.e+w*(m.a-1)/2-n.px;n.gv=n.uv=n.up=n.st=n.v=0;n.i=-1;nav.classList.add('lift');raf=requestAnimationFrame(tick)};
-nav.addEventListener('touchstart',e=>{if(n||e.touches.length>1)return;const t=e.touches[0];n={x:t.clientX,x0:t.clientX,l:nav.getBoundingClientRect().left+4,w:(nav.clientWidth-8)/5,on:false,tabs:[...nav.querySelectorAll('button')]}},{passive:true});
-nav.addEventListener('touchmove',e=>{if(!n)return;if(e.cancelable)e.preventDefault();n.x=e.touches[0].clientX;if(n.on)lay();else if(Math.abs(n.x-n.x0)>5)lift()},{passive:false});
-const end=e=>{const o=n;if(!o||e.touches.length)return;n=null;if(!o.on)return;cancelAnimationFrame(raf);if(e.cancelable)e.preventDefault();
- const i=e.type==='touchend'?o.i:-1,v=i<0?view:TABS[i][0],k=TABS.findIndex(t=>t[0]===v),to=Math.min(k,4)*o.w,f=[];let x=o.at,s=clamp(o.v*500,-450,450),up=o.up,us=o.uv,st=o.st;
+nav.addEventListener('touchstart',e=>{if(mine(e.touches))return;const t=e.targetTouches[0],tab=e.target.closest('button'),o=n={id:t.identifier,tab,x:t.clientX,x0:t.clientX,y:t.clientY,l:nav.getBoundingClientRect().left+4,w:(nav.clientWidth-8)/5,on:false,tabs:[...nav.querySelectorAll('button')]};
+ // Erst ein Bild für die Rückmeldung am Finger, dann das Vorzeichnen
+ if(tab)requestAnimationFrame(()=>requestAnimationFrame(()=>n===o&&!o.on&&prime(tab.dataset.view)))},{passive:true});
+nav.addEventListener('touchmove',e=>{const t=mine(e.changedTouches);if(!t)return;if(e.cancelable)e.preventDefault();n.x=t.clientX;if(n.on)lay();else if(Math.abs(n.x-n.x0)>5)lift()},{passive:false});
+const end=e=>{const o=n,t=mine(e.changedTouches);if(!t)return;n=null;const tap=!o.on&&o.tab&&e.type==='touchend'&&Math.abs(t.clientY-o.y)<24;if(e.cancelable){if(tap||o.on)e.preventDefault();if(tap)o.tab.click()}
+ if(!o.on)return unprime();cancelAnimationFrame(raf);
+ const i=e.type==='touchend'?under(o):-1,v=i<0?view:TABS[i][0],k=TABS.findIndex(t=>t[0]===v),to=Math.min(k,4)*o.w,f=[];let x=o.at,s=clamp(o.v*500,-450,450),up=o.up,us=o.uv,st=o.st;
  for(let q=0;q<70;q++){f.push({transform:form(x,up,st,o.w,o.h)});for(let j=0;j<4;j++){s+=(-300*(x-to)-28*s)/240;x+=s/240;us+=(-340*up-27*us)/240;up+=us/240}st*=.8;if(Math.abs(x-to)<.2&&Math.abs(s)<5&&Math.abs(up)<.004&&Math.abs(us)<.05)break}
  lens.lens={l:to,w:o.w};lens.style.transform=`translateX(${to}px)`;f.push({transform:form(to,0,0,o.w,o.h)});if(!calm.matches)lens.run=lens.animate(f,{duration:(f.length-1)*1000/60});
  const fin=()=>{nav.classList.remove('lift');for(const b of o.tabs)b.classList.remove('near')};
- requestAnimationFrame(()=>setTimeout(()=>{const at=TABS.findIndex(t=>t[0]===view);if(i>=0&&v!==view&&!cur)nav.querySelector(`[data-view=${v}]`).click();else if(at>4)lens.style.opacity=0;else drop(lens,at*o.w,o.w);if(!n)fin()},0))};
+ requestAnimationFrame(()=>setTimeout(()=>{const at=TABS.findIndex(t=>t[0]===view);if(i>=0&&v!==view&&!cur)o.tabs[i].click();else if(at>4)lens.style.opacity=0;else drop(lens,at*o.w,o.w);if(!n)unprime();if(!n?.on)fin()},0))};
 nav.addEventListener('touchend',end,{passive:false});nav.addEventListener('touchcancel',end,{passive:true})}
 
 let wait,rz,iw=innerWidth;const q=$('q'),wipe=$('qx');wipe.onclick=()=>{q.value='';wipe.hidden=true;q.focus({preventScroll:true});refilter()};
@@ -696,9 +723,10 @@ q.oninput=()=>{wipe.hidden=!q.value;clearTimeout(wait);wait=setTimeout(()=>posts
 addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{const wide=iw!==innerWidth;iw=innerWidth;if(posts.length&&wide)draw(true);if(cur&&!busy){fit();sl.scrollLeft=Math.max(0,idx)*sl.clientWidth;if(F&&!F.shut)build(F.i)}},120)});
 let ly=0,run=0;addEventListener('scroll',()=>{moved=performance.now();const y=clamp(scrollY,0,document.documentElement.scrollHeight-innerHeight),d=y-ly;if(!d)return;ly=y;run=Math.sign(d)===Math.sign(run)?run+d:d;const c=document.body.classList;c.toggle('far',y>150);if(run>50&&y>320&&view!=='suche')c.add('min');else if(run<-24||y<80)c.remove('min')},{passive:true});
 $('nav').addEventListener('focusin',()=>{if(document.documentElement.classList.contains('keys'))document.body.classList.remove('min')});
-// Tastatur oder Finger: steuert den Fokusrahmen. Neue Daten warten, solange gerade getippt oder gescrollt wird (moved)
+// Tastatur oder Finger: steuert den Fokusrahmen. Neue Daten warten, solange gerade getippt oder gescrollt wird (moved). Kam ein Loslassen
+// nie an, räumt die nächste Berührung das Vorgezeichnete weg
 const keys=on=>document.documentElement.classList.toggle('keys',on);
-addEventListener('keydown',e=>{if(e.key==='Tab'||e.key.startsWith('Arrow'))keys(true)},true);for(const t of['pointerdown','touchstart'])addEventListener(t,()=>{keys(false);moved=performance.now()},{capture:true,passive:true});
+addEventListener('keydown',e=>{if(e.key==='Tab'||e.key.startsWith('Arrow'))keys(true)},true);for(const t of['pointerdown','touchstart'])addEventListener(t,()=>{keys(false);unprime();moved=touched=performance.now()},{capture:true,passive:true});
 // Licht unter dem Finger
 addEventListener('pointerdown',e=>{const g=e.target.closest?.('.glass');if(!g)return;const r=g.getBoundingClientRect();g.style.setProperty('--x',e.clientX-r.left+'px');g.style.setProperty('--y',e.clientY-r.top+'px')},{passive:true});
 addEventListener('pagehide',note);let left=0,newer=false;if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='neu')newer=true});
@@ -707,7 +735,7 @@ const tock=()=>{if(document.hidden||!posts.length)return;if(cur)ticks(box);else 
 // Beim Berühren schon das größere Bild anfordern und die Farbfläche rechnen, dann ist beim Öffnen alles fertig
 let warm=0;document.addEventListener('pointerdown',e=>{const b=e.target.closest?.('[data-open]'),x=b&&leaks.find(l=>l.id===b.dataset.open)?.all[+b.dataset.i||0];if(!x)return;new Image().src=x.s;clearTimeout(warm);warm=setTimeout(()=>{const m=new Image;m.onload=()=>cur||softs.has(m.src+.56+0)||soft(document.createElement('i'),m,{dark:.56});m.src=x.m},40)},{passive:true});document.addEventListener('pointercancel',()=>clearTimeout(warm),{passive:true});
 // Daten übernehmen; o = bisherige Ansicht, wenn während der Nutzung neue Leaks kommen
-let raw='',moved=-1e4;
+let raw='',moved=-1e4,touched=-1e4;
 const take=(d,o)=>{// Nur der Stand hat sich geändert, die Leaks nicht: Dann bleibt alles stehen
  const txt=JSON.stringify([d.posts,d.accounts.map(a=>[a.handle,a.name,a.avatar])]);if(o&&txt===raw){accs=accs.map(a=>({...a,okAt:d.accounts.find(b=>b.handle===a.handle)?.okAt}));checked=d.checkedAt;draw(true);return}raw=txt;
  const ok=/^img\/[\w.-]+$/,clean=p=>({...p,avatar:ok.test(p.avatar)?p.avatar:'',pics:(p.pics||[]).filter(x=>ok.test(x.f)&&ok.test(x.s)).map(x=>({...x,m:ok.test(x.m)?x.m:x.s,o:/^[\w-]+$/.test(x.o)?x.o:''}))}),num=p=>p&&/^\d+$/.test(p.id);posts=d.posts.filter(num).map(p=>({...clean(p),k:Array.isArray(p.k)?p.k:[],g:(Array.isArray(p.g)?p.g:[]).filter(x=>/^\d+$/.test(x)),rt:Array.isArray(p.rt)?p.rt.filter(h=>h!==p.handle):[],q:num(p.q)?clean(p.q):null}));accs=d.accounts.filter(a=>!a.avatar||ok.test(a.avatar));faces={};for(const p of posts)for(const x of[p,p.q])if(x?.avatar)faces[x.handle]=x.avatar;for(const a of accs)if(a.avatar)faces[a.handle]=a.avatar;checked=d.checkedAt;posts.sort((a,b)=>b.ts-a.ts);ver++;group();keepSaved();mark(o);const paint=()=>{if(o)return steady();draw(!!back);if(back)scrollTo(0,back.y);back=null};const soon=$('hero').querySelector('.sk')&&performance.now()>300&&!calm.matches;o?shift($('p-'+view),parts(view),paint):paint();if(soon)for(const e of $('p-start').children)e.animate({opacity:[.35,1]},{duration:320,easing:'ease-out'});ahead()};
