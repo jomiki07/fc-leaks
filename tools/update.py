@@ -18,7 +18,7 @@ HANDLES = ['FutSheriff', 'AsyFutTrader', 'Fut_scoreboard', 'fifa_romania', 'FutP
 OUT = {'futreveal', 'killerfutcoins', 'weaverfut', 'mercadofcleaks', 'easportsfcleak', 'news_fc26'}  # vom Nutzer entfernt: auch als Repost nicht übernehmen
 API, UA = 'https://api.fxtwitter.com/2/profile/', 'EAFCLeakPage/1.0'
 WAYS = ['/media?count=30', '/statuses?count=30', '/statuses?count=30&with_replies=1']  # je nach Account antwortet nicht jeder
-KEEP_DAYS, NEW_DAYS, REPUBLISH_H = 7, 3, .75  # der Tab Quellen zeigt den Stand je Leaker, darum jeden stündlichen Lauf hochladen
+KEEP_DAYS, NEW_DAYS = 7, 3
 PAUSES = [0, 8, 20, 35, 50, 60]  # Aussetzer von FxTwitter dauern oft Minuten: fehlende Accounts nach diesen Pausen (s) erneut fragen
 PATIENCE = 240  # nach so vielen Sekunden keine neue Runde mehr: Hängt FxTwitter, bräche der Auftrag sonst ab
 MAX_PICS = 10  # Bilder je Beitrag
@@ -411,7 +411,7 @@ def finish(D):
     P['drop'] = P.get('drop', [])[-300:]
     if any(a['okAt'] == now for a in P['accounts']):
         P['checkedAt'] = now
-    if not added and not files and (now - prev < REPUBLISH_H * 36e5 or P.get('checkedAt') == prev):  # niemand erreicht: Stand bleibt
+    if not added and not files and P.get('checkedAt') == prev:  # niemand erreicht. Sonst zeigt die Seite den neuen Stand, auch ohne neue Leaks
         print('NICHTS ZU VERÖFFENTLICHEN')
         return
     (D / 'posts.json').write_text(json.dumps(P, ensure_ascii=False, separators=(',', ':')))
