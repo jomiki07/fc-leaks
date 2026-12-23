@@ -16,7 +16,7 @@ from PIL import Image
 HANDLES = ['FutSheriff', 'AsyFutTrader', 'Fut_scoreboard', 'fifa_romania', 'FutPoliceLeaks', 'DetectiveFUT', 'Futdonk']
 OUT = {'futreveal', 'killerfutcoins', 'weaverfut', 'mercadofcleaks', 'easportsfcleak', 'news_fc26'}  # vom Nutzer entfernt: auch als Repost nicht übernehmen
 API, UA = 'https://api.fxtwitter.com/2/profile/', 'EAFCLeakPage/1.0'
-WAYS = ['/statuses?count=30', '/statuses?count=30&with_replies=1', '/media?count=30']  # je nach Account antwortet nicht jeder
+WAYS = ['/media?count=30', '/statuses?count=30', '/statuses?count=30&with_replies=1']  # je nach Account antwortet nicht jeder
 KEEP_DAYS, NEW_DAYS, REPUBLISH_H = 7, 3, .75  # der Tab Quellen zeigt den Stand je Leaker, darum jeden stündlichen Lauf hochladen
 PAUSES = [0, 8, 20, 35, 50, 60]  # Aussetzer von FxTwitter dauern oft Minuten: fehlende Accounts nach diesen Pausen (s) erneut fragen
 PATIENCE = 240  # nach so vielen Sekunden keine neue Runde mehr: Hängt FxTwitter, bräche der Auftrag sonst ab
@@ -54,7 +54,8 @@ def whole(s):
 
 
 def account(h):
-    why = ''
+    """Die Beiträge eines Accounts. Die normale Liste lässt ab und zu einen aus, darum zählt die mit den Bildern immer mit."""
+    got, why = {}, ''
     for way in WAYS:
         code, body = get(API + h + way)
         if code != 200:
@@ -67,10 +68,11 @@ def account(h):
             continue
         who = lambda a: ((a or {}).get('screen_name') or '').lower()  # eigene Beiträge und echte Retweets, keine Antworten
         own = [s for s in res if whole(s) and (who(s['reposted_by']) == h.lower() if s.get('reposted_by') else not s.get('replying_to') and who(s['author']) == h.lower())]
-        if own:
-            return h, own, ''
-        why = 'leer'
-    return h, [], why
+        got.update((s['id'], s) for s in own)
+        if own and way != WAYS[0]:
+            break
+        why = why or 'leer'
+    return h, list(got.values()), why
 
 
 def accounts(dead=()):
