@@ -406,7 +406,9 @@ def finish(D):
             p['g'] = [str(x) for x in (g if isinstance(g, list) else [g])]
             b = d.get('p') or []
             b = {str(x) for x in (b if isinstance(b, list) else [b])}
-            p['pics'] = [x for n, x in enumerate(p['pics'], 1) if str(n) in b] or p['pics']  # ohne die Werbebilder
+            keep = [x for n, x in enumerate(p['pics'], 1) if str(n) in b]  # ohne die Werbebilder
+            if keep:
+                p.update(pics=keep, tone=tone(Image.open(D / keep[0]['s']).convert('RGB')))
             fresh.append(p)
             P['posts'].append(p)
             added += 1
@@ -417,7 +419,7 @@ def finish(D):
     P['posts'] = sorted((p for p in P['posts'] if p['ts'] >= now - KEEP_DAYS * DAY), key=lambda p: -p['ts'])
     after = refs(P)
     files, remove = {f for f in after - before if (D / f).exists()}, sorted(before - after)
-    P['drop'] = P.get('drop', [])[-300:]
+    P['drop'] = [i for i in P.get('drop', []) if (int(i) >> 22) + 1288834974657 > now - NEW_DAYS * DAY]  # in der id steckt die Zeit, Älteres holt fetch nie
     if any(a['okAt'] == now for a in P['accounts']):
         P['checkedAt'] = now
     if not added and not files and P.get('checkedAt') == prev:  # niemand erreicht. Sonst zeigt die Seite den neuen Stand, auch ohne neue Leaks
