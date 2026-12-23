@@ -408,7 +408,7 @@ const drawHero=()=>{if(same('hero',ver,today(),ids(neu)))return;const hero=leaks
 // Die Trend-Karten sind auf dem iPhone breiter als das mittlere Bild: was wirklich zu sehen ist, wird in Ruhe durch das große ersetzt
 const lupe=new IntersectionObserver(es=>{for(const e of es){const m=e.target;clearTimeout(m.wait);if(e.isIntersecting)m.wait=setTimeout(()=>{const x=leaks.find(l=>l.id===m.closest('button')?.dataset.open)?.all[0];if(!x||!m.isConnected||navigator.connection?.saveData)return;lupe.unobserve(m);const n=new Image;n.src=x.f;n.decode().then(()=>{const swap=()=>{if(cur)return setTimeout(swap,600);if(!m.isConnected)return;n.alt='';n.dataset.big=1;if(m.width){n.width=x.w;n.height=x.h}m.after(n);setTimeout(()=>{if(m.isConnected&&!cur)m.remove();else n.remove()},250)};swap()},()=>{})},500)}},{threshold:.6}),crisp=()=>{lupe.disconnect();if(devicePixelRatio>1.5)for(const m of $('trends').querySelectorAll('.stage img:not([data-big])'))lupe.observe(m)};
 // Hintergrundfarbe folgt der vordersten Karte
-const tint=()=>{const row=view==='start'&&$('hero').querySelector('.hero'),b=row&&row.children[Math.min(row.children.length-1,Math.round(row.scrollLeft/((row.firstElementChild?.offsetWidth||1)+10)))],p=b?leaks.find(l=>l.id===b.dataset.open):mineOf().find(p=>p.pics.length);ambient(p?.all[0]?.m)};
+const tint=()=>{const row=view==='start'&&$('hero').querySelector('.hero'),b=row&&row.children[clamp(Math.round(row.scrollLeft/((row.firstElementChild?.offsetWidth||1)+10)),0,row.children.length-1)],p=b?leaks.find(l=>l.id===b.dataset.open):mineOf().find(p=>p.pics.length);ambient(p?.all[0]?.m)};
 const counts=ps=>`${ps.length===1?'1 Leak':ps.length+' Leaks'}${nn(ps,' · ')}`,themed=t=>leaks.filter(p=>TOPICS[t].test(hay(p)));
 const trCard=(o,i)=>{const x=o.all[0];return`<button data-open="${o.id}" data-i="0"><span class="stage" style="background:${tone(o)}">${fresh(o)?'<em class="new">Neu</em>':''}${x?`<i class="soft"></i><img src="${esc(x.s)}" data-m="${esc(x.m)}"${x.w?` width="${+x.w}" height="${+x.h}"`:''} alt="" decoding="async"${i>1?' loading="lazy"':''}>`:`<span class="say">${esc(plain(o.text))}</span>`}</span><span class="t"><b>${esc(head(o))}</b><small>${stack(o)}<span>${o.hs.length} Leaker · ${when(o.hot)}</span></small></span></button>`};
 const drawStart=()=>{drawHero();const tr=trends();
@@ -468,7 +468,8 @@ const hold=(f,n=3)=>{if(calm.matches)return f();const t=()=>n-->0?requestAnimati
 let landed=null;const land=()=>{const f=landed;landed=null;f?.()},arrive=()=>{flight?.finish();land()};
 const speed=h=>{const b=h[h.length-1],a=h.find(s=>b&&b[0]-s[0]<90)||b;return b&&performance.now()-b[0]<70&&b[0]>a[0]?[(b[1]-a[1])/(b[0]-a[0]),(b[2]-a[2])/(b[0]-a[0])]:[0,0]};
 
-const at=()=>Math.round(sl.scrollLeft/(sl.clientWidth||1)),shot=i=>sl.children[i]?.firstElementChild,step=d=>sl.scrollTo({left:(at()+d)*sl.clientWidth,behavior:'smooth'});
+// Beim Ziehen über den Rand meldet das iPhone auch Stellen vor dem ersten und hinter dem letzten Bild
+const at=()=>clamp(Math.round(sl.scrollLeft/(sl.clientWidth||1)),0,sl.children.length-1),shot=i=>sl.children[i]?.firstElementChild,step=d=>sl.scrollTo({left:(at()+d)*sl.clientWidth,behavior:'smooth'});
 const isPlain=()=>box.classList.contains('plain');
 // Mehrere Leaker: oben eine Leiste mit Profilbildern. Gezeigt wird immer nur, was der gewählte Leaker gepostet hat, aufgebaut wie ein einzelner Beitrag
 const multi=()=>cur.hs.length>1,mine=()=>cur.ps.filter(p=>p.handle===cur.h);
