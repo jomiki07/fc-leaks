@@ -6,12 +6,13 @@
   python3 -I update.py finish ORDNER   de.json übernehmen, posts.json schreiben,
                                        Dateiliste zum Veröffentlichen ausgeben
 
-de.json: {"<id>": {"t": "deutsche Kurzfassung", "c": "Kurztitel für das Widget", "k": ["Thema"]}, "<id>": null}   (null = kein Leak)
+de.json: {"<id>": {"t": "deutsche Kurzfassung", "c": "Kurztitel für das Widget", "k": ["Thema"],
+                   "g": ["<Kennung desselben Leaks>"], "p": [Nummern der Bilder, die bleiben]}, "<id>": null}   (null = kein Leak)
 """
 import colorsys, io, json, re, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
 HANDLES = ['FutSheriff', 'AsyFutTrader', 'Fut_scoreboard', 'fifa_romania', 'FutPoliceLeaks', 'DetectiveFUT', 'Futdonk']
 OUT = {'futreveal', 'killerfutcoins', 'weaverfut', 'mercadofcleaks', 'easportsfcleak', 'news_fc26'}  # vom Nutzer entfernt: auch als Repost nicht übernehmen
@@ -343,16 +344,18 @@ def fetch(D):
         if p.get('q'):
             q = p['q']
             print(f"   ZITIERT @{q['handle']}" + (f" (schon auf der Seite, Kennung {known[q['id']]})" if q['id'] in known else '') + f" · {len(q['pics'])} Bilder: {q['text']}")
-    th = [(x['id'], i['s']) for p in posts for x in (p, p.get('q') or {}) for i in x.get('pics', []) if (D / i['s']).exists()]
+    th = [(f"{x['id'][-6:]} Bild {n}", i['s']) for p in posts for x in (p, p.get('q') or {}) for n, i in enumerate(x.get('pics', []), 1) if (D / i['s']).exists()]
     if th:
         n = min(6, len(th))
         sheet = Image.new('RGB', (n * 330, (len(th) + n - 1) // n * 330))
-        for k, (_, f) in enumerate(th):
+        for k, (name, f) in enumerate(th):
             im = Image.open(D / f).convert('RGB')
             im.thumbnail((326, 326))
-            sheet.paste(im, (k % n * 330, k // n * 330))
+            at = k % n * 330, k // n * 330
+            sheet.paste(im, at)
+            ImageDraw.Draw(sheet).text(at, f' {name} ', 'white', ImageFont.load_default(20), stroke_width=4, stroke_fill='black')
         sheet.save(D / 'sheet.jpg', quality=80)
-        print(f'\nBildübersicht: {D}/sheet.jpg (Reihenfolge wie oben, erst Beitrag, dann Zitat)')
+        print(f'\nBildübersicht: {D}/sheet.jpg (Reihenfolge wie oben, erst Beitrag, dann Zitat; auf jedem Bild steht das Ende der id und seine Nummer)')
     tags = sorted({k for p in P['posts'] if p['ts'] > now - 3 * 864e5 for k in p.get('k', [])})
     print('\nBisherige Themen:', ' | '.join(tags))
     m = {}
@@ -392,6 +395,9 @@ def finish(D):
             p['c'] = kurz(d.get('c')) or kurz(p['t'])
             g = d.get('g') or []
             p['g'] = [str(x) for x in (g if isinstance(g, list) else [g])]
+            b = d.get('p') or []
+            b = {str(x) for x in (b if isinstance(b, list) else [b])}
+            p['pics'] = [x for n, x in enumerate(p['pics'], 1) if str(n) in b] or p['pics']  # ohne die Werbebilder
             fresh.append(p)
             P['posts'].append(p)
             added += 1
