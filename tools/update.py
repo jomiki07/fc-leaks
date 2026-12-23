@@ -380,18 +380,20 @@ def finish(D):
     old, fresh = {k for p in P['posts'] for k in keys(p)} | had, []
     added = 0
     for p in new:
-        if p['id'] in de and de[p['id']] is None:
+        d = de.get(p['id'])
+        if p['id'] in de and d is None:
             P.setdefault('drop', []).append(p['id'])
-        elif p['id'] in de and p['id'] not in had:
-            d = de[p['id']]
-            p.update(t=re.sub(r'(?<![.…])\.$', '', str(d.get('t', '')).strip())[:140], k=[str(k)[:40] for k in d.get('k', [])][:4])
+        elif p['id'] in had:
+            continue
+        elif isinstance(d, dict) and str(d.get('t') or '').strip():
+            p.update(t=re.sub(r'(?<![.…])\.$', '', str(d['t']).strip())[:140], k=[str(k)[:40] for k in d.get('k') or []][:4])
             p['c'] = kurz(d.get('c')) or kurz(p['t'])
             g = d.get('g') or []
             p['g'] = [str(x) for x in (g if isinstance(g, list) else [g])]
             fresh.append(p)
             P['posts'].append(p)
             added += 1
-        elif p['id'] not in de:
+        else:
             print('OHNE KURZFASSUNG, wird beim nächsten Lauf erneut angeboten:', p['id'])
     link(P['posts'], fresh)
     push = message(P['posts'], old)
