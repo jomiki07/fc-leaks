@@ -19,17 +19,38 @@ API, UA = 'https://api.fxtwitter.com/2/profile/', 'EAFCLeakPage/1.0'
 WAYS = ['/statuses?count=30', '/statuses?count=30&with_replies=1', '/media?count=30']  # je nach Account antwortet nicht jeder
 KEEP_DAYS, NEW_DAYS, REPUBLISH_H = 7, 3, .75  # der Tab Quellen zeigt den Stand je Leaker, darum jeden stündlichen Lauf hochladen
 PAUSES = [0, 8, 20, 35, 50, 60]  # Aussetzer von FxTwitter dauern oft Minuten: fehlende Accounts nach diesen Pausen (s) erneut fragen
+PATIENCE = 240  # nach so vielen Sekunden keine neue Runde mehr: Hängt FxTwitter, bräche der Auftrag sonst ab
 MAX_PICS = 10  # Bilder je Beitrag
 ALARM_H = 8  # so lange darf kein einziger Account antworten, bevor der Auftrag Bescheid gibt
-AD = re.compile(r'coin ?shop|futcoin|(buy|cheap|safe|sell).{0,25}coins|fc ?27 coins|\d+ ?% ?(off|discount)|use code|promo ?code|discount|giveaway|whop\.com|t\.me/|discord\.(gg|com)|my discord|trading group|join (us|now|my|our)|follow .{0,30}to (win|enter)|without the grind|futdeepview', re.I)
+AD = re.compile(r'coin ?shop|futcoin|(buy|cheap|safe|sell).{0,25}coins|fc ?27 coins|\d+ ?% ?(off|discount)|use code|promo ?code|discount|giveaway|whop\.com|t\.me/|discord\.(gg|com)|my discord|trading group|join (us|now|my|our)|follow .{0,30}to (win|enter)|without the grind|futdeepview|patreon\.com|ftrgames|(with|use) (my )?code', re.I)
+NEWS = re.compile(r'\b(leak\w*|coming|confirmed|official|exclusive|breaking|added|stats|players?|team \d|sbcs?|evos?|evolutions?|objectives?|objs?|icons?|hero(es)?|totw|totgs|toty|tots|team of the)\b', re.I)
 NOISE = re.compile(r'^\W*NEW STORE PACKS ADDED\W*$|(xbox live|psn|servers?|ea app).{0,30}\b(down|back up|online|maintenance)|expiring today', re.I)
-skip = lambda t: bool(AD.search(t) or NOISE.search(t))
 
 
-def get(url, limit=8_000_000):
-    r = subprocess.run(['curl', '-sS', '-m', '20', '-A', UA, '-w', '\n%{http_code}', url], capture_output=True)
-    body, _, code = r.stdout.rpartition(b'\n')
-    return (int(code or 0) if r.returncode == 0 else 0), body[:limit]
+def skip(t):
+    """Werbung und Rauschen. Hängt die Werbung nur unter einer Meldung, zählt der Beitrag trotzdem."""
+    first = t.strip().split('\n')[0]
+    return bool(NOISE.search(t) or AD.search(t) and (AD.search(first) or not NEWS.search(first)))
+
+
+def plain(t):
+    """Der Text ohne angehängte Werbezeilen."""
+    return re.sub(r'\n{3,}', '\n\n', '\n'.join(z for z in t.split('\n') if not AD.search(z))).strip()
+
+
+def get(url, tries=1):
+    for n in range(tries):
+        time.sleep(2 * n)
+        r = subprocess.run(['curl', '-sS', '-m', '20', '-A', UA, '-w', '\n%{http_code}', url], capture_output=True)
+        body, _, code = r.stdout.rpartition(b'\n')
+        if r.returncode == 0 and code == b'200':
+            return 200, body
+    return (int(code or 0) if r.returncode == 0 else 0), b''
+
+
+def whole(s):
+    """Hat ein Beitrag alles, was wir brauchen?"""
+    return s.get('type') == 'status' and re.fullmatch(r'\d+', str(s.get('id'))) and s.get('created_timestamp') and (s.get('author') or {}).get('screen_name')
 
 
 def account(h):
@@ -40,13 +61,12 @@ def account(h):
             why = f'HTTP {code}'
             continue
         try:
-            res = json.loads(body).get('results') or []
-        except ValueError:
-            why = 'kein JSON'
+            res = json.loads(body)['results'] or []
+        except (ValueError, KeyError, TypeError):
+            why = 'unlesbar'
             continue
         who = lambda a: ((a or {}).get('screen_name') or '').lower()  # eigene Beiträge und echte Retweets, keine Antworten
-        own = [s for s in res if s.get('type') == 'status' and re.fullmatch(r'\d+', str(s.get('id')))
-               and (who(s['reposted_by']) == h.lower() if s.get('reposted_by') else not s.get('replying_to') and who(s.get('author')) == h.lower())]
+        own = [s for s in res if whole(s) and (who(s['reposted_by']) == h.lower() if s.get('reposted_by') else not s.get('replying_to') and who(s['author']) == h.lower())]
         if own:
             return h, own, ''
         why = 'leer'
@@ -56,8 +76,10 @@ def account(h):
 def accounts(dead=()):
     """Alle Accounts abfragen; wer nicht antwortet, kommt in der nächsten Runde wieder dran.
     Auf dead (seit Tagen stumm) wird nicht eigens gewartet, sie werden nur mitgefragt."""
-    got, todo = {}, list(HANDLES)
+    got, todo, end = {}, list(HANDLES), time.time() + PATIENCE
     for pause in PAUSES:
+        if time.time() + pause > end:
+            break
         time.sleep(pause)
         with ThreadPoolExecutor(4) as ex:
             for r in ex.map(account, todo):
@@ -115,7 +137,7 @@ def status(t):
 
 def base(s):
     """Ein X-Beitrag in unserem Format; _u sind die Bildadressen, _a das Profilbild."""
-    au, m, t = s['author'], s.get('media') or {}, (s.get('text') or '').strip()
+    au, m, t = s['author'], s.get('media') or {}, plain(s.get('text') or '')
     return {'id': s['id'], 'handle': au['screen_name'], 'name': au.get('name') or au['screen_name'], 'text': t, 'ts': s['created_timestamp'] * 1000,
             'url': f"https://x.com/{au['screen_name']}/status/{s['id']}", 'video': bool(m.get('videos')), '_a': str(au.get('avatar_url') or ''),
             '_u': [p['url'] for p in m.get('photos') or [] if re.match(r'https://pbs\.twimg\.com/media/[\w-]+\.\w+', p.get('url', ''))][:MAX_PICS]}
@@ -124,7 +146,7 @@ def base(s):
 def quoted(s):
     """Der zitierte Beitrag, außer er ist Werbung."""
     q = s.get('quote') or {}
-    if q.get('type') == 'status' and re.fullmatch(r'\d+', str(q.get('id'))) and q.get('author') and not skip(q.get('text') or ''):
+    if whole(q) and not skip(q.get('text') or ''):
         return base(q)
 
 
@@ -177,7 +199,8 @@ def twins(D, items, P):
 
 
 def media(D, items, P):
-    """Lädt Bilder und Profilbilder für Beiträge samt Zitaten; schon Vorhandenes wird wiederverwendet."""
+    """Lädt Bilder und Profilbilder für Beiträge samt Zitaten; schon Vorhandenes wird wiederverwendet.
+    Liefert die Beiträge, bei denen trotz mehrerer Versuche ein Bild fehlt."""
     img = D / 'img'
     img.mkdir(exist_ok=True)
     every = [x for p in items for x in (p, p.get('q')) if x and '_u' in x]
@@ -188,7 +211,7 @@ def media(D, items, P):
     def pics(x):
         out, col = [], None
         for i, u in enumerate(x['_u']):
-            code, body = get(u.split('?')[0] + '?name=large')
+            code, body = get(u.split('?')[0] + '?name=large', 3)
             try:
                 if code == 200:
                     a, c, more = store(body, f"{x['id']}_{i}", img)
@@ -203,7 +226,7 @@ def media(D, items, P):
     def face(x):
         h, u = x['handle'], x['_a']
         if u.startswith('https://pbs.twimg.com/') and re.fullmatch(r'\w+', h):
-            code, body = get(re.sub(r'_(normal|bigger|200x200)\.', '_200x200.', u))
+            code, body = get(re.sub(r'_(normal|bigger|200x200)\.', '_200x200.', u), 2)
             try:
                 if code == 200:
                     Image.open(io.BytesIO(body)).convert('RGB').resize((160, 160)).save(img / f'av_{h}.webp', quality=82)
@@ -211,10 +234,11 @@ def media(D, items, P):
             except OSError:
                 pass
         return h, None
+    load = {x['id']: x for x in every if x['id'] not in have}
     with ThreadPoolExecutor(8) as ex:
-        have.update(ex.map(pics, {x['id']: x for x in every if x['id'] not in have}.values()))
+        have.update(ex.map(pics, load.values()))
         faces.update(ex.map(face, {x['handle']: x for x in every if x['handle'] not in faces}.values()))
-    listed = {a['handle'] for a in P['accounts'] if a.get('avatar')}
+    listed, gaps = {a['handle'] for a in P['accounts'] if a.get('avatar')}, {i for i, x in load.items() if len(have[i][0]) < len(x['_u'])}
     for x in every:
         x['pics'], c = have[x['id']]
         if c:
@@ -222,6 +246,7 @@ def media(D, items, P):
         if x['handle'] not in listed and faces.get(x['handle']):
             x['avatar'] = faces[x['handle']]
         del x['_u'], x['_a']
+    return [p for p in items if {p['id'], (p.get('q') or {}).get('id')} & gaps]
 
 
 def keys(p):
@@ -295,7 +320,10 @@ def fetch(D):
     if not ok and now - last > ALARM_H * 36e5:
         print(f'MELDEN: seit {(now - last) / 36e5:.0f} Stunden kein Account erreichbar')
     known = {p['id']: keys(p)[0] for p in P['posts']}
-    media(D, new.values(), P)
+    for p in media(D, new.values(), P):
+        if p['ts'] > now - 3 * 36e5:  # frisch: lieber im nächsten Lauf vollständig als jetzt mit Lücke
+            print(f"[{p['id']}] @{p['handle']}: Bild lädt nicht, kommt im nächsten Lauf wieder dran")
+            del new[p['id']]
     same = twins(D, new.values(), P) if new else {}
     for a in acc.values():  # Profilbild neuer Leaker
         f = next((p['avatar'] for p in new.values() if p['handle'] == a['handle'] and p.get('avatar')), None)

@@ -95,7 +95,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 .hero .tag{position:absolute;z-index:3;left:10px;top:10px;background:var(--pill);color:#fff;font-size:12px;font-weight:750;line-height:22px;padding:0 9px;border-radius:99px;box-shadow:0 2px 8px #0006}
 .hero .say{display:flex;align-items:flex-end;padding:44px 14px 26px;font-size:15px;line-height:1.35;color:#ffffffc7;overflow:hidden;-webkit-mask:none;mask:none}.hero .say span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden;overflow-wrap:anywhere}
 
-.day{font-size:18px;font-weight:700;line-height:1.2}.day{margin:18px 0 8px}
+.day{margin:18px 0 8px;font-size:18px;font-weight:700;line-height:1.2}
 .tr{gap:12px;padding-block:6px 20px;scroll-snap-type:x mandatory;scroll-padding-inline:var(--side)}
 .tr button{width:min(80vw,330px);display:flex;flex-direction:column;text-align:left;scroll-snap-align:start;border-radius:26px;overflow:hidden;background:var(--card);box-shadow:0 8px 22px -12px #0000004d;transition:transform .5s var(--spring);transform:translateZ(0)}.tr button:active{transform:scale(.97)}
 /* Das Bild ist immer ganz zu sehen, die Fläche daneben füllt seine eigene Farbe */
@@ -133,8 +133,8 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 #themes .tm:active{opacity:.6}.more svg{width:16px;height:16px;color:var(--dim);stroke-width:2.6;flex:none}
 .hdr h2{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:700}.hdr h2 small{font-size:13px;font-weight:500;color:var(--dim);letter-spacing:0}#hero .hdr{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin-top:4px}#hero .hero{padding-top:0}
 .none{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:62px;margin-bottom:16px;padding:8px 12px 8px 16px;border-radius:18px;background:var(--card);text-align:left;transition:opacity .2s}.none:active{opacity:.6}.none b{display:block;font-size:15px;font-weight:620}.none small{font-size:13px;color:var(--dim)}.none .more{flex:none;color:var(--hot)}.none .more svg{color:inherit}
-.pill{background:var(--pill);color:#fff;font-size:12px;font-weight:700;line-height:20px;padding:0 8px;border-radius:99px;letter-spacing:0}.nn{color:var(--hot);font-weight:650}
-#themes .hdr,#trends .hdr{display:flex;align-items:center;justify-content:space-between;margin-top:2px}.more{display:flex;align-items:center;gap:3px;min-height:44px;font-size:14px;font-weight:600;color:var(--dim)}
+.pill{background:var(--pill);color:#fff;font-size:12px;font-weight:700;line-height:20px;padding:0 8px;border-radius:99px;letter-spacing:0}.nn{color:var(--hot);font-weight:650;white-space:nowrap}
+#themes .hdr,#trends .hdr{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin-top:2px}.more{display:flex;align-items:center;gap:3px;min-height:44px;font-size:14px;font-weight:600;color:var(--dim)}
 .tms{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.tm{display:flex;align-items:center;gap:8px;padding:9px 9px 9px 13px;border-radius:18px;background:var(--card);text-align:left;transition:opacity .2s}.tm span{flex:1}.tm b{display:block;font-size:14.5px;line-height:1.2;font-weight:620}.tm small{font-size:12.5px;color:var(--dim)}.tm img{width:42px;height:42px;border-radius:11px;object-fit:cover;object-position:top;flex:none}
 @media(min-width:760px){.tms{grid-template-columns:repeat(4,1fr)}}
 #bar{position:sticky;top:calc(10px + env(safe-area-inset-top,0px));z-index:4;display:flex;justify-content:center;gap:8px;margin:12px 0 4px}#tag{flex:none}#tag .av{width:26px;height:26px;margin-left:-8px}
@@ -143,7 +143,8 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 #topics em,.new{font-style:normal;display:inline-block;background:var(--pill);color:#fff;font-size:11px;font-weight:700;line-height:17px;padding:0 6px;border-radius:99px;letter-spacing:0}#topics em{margin-left:3px;min-width:18px}.new{vertical-align:1.5px}
 /* Im Titel als normaler Text: Einen eigenen Block zählt Safari als weitere Zeile und setzt dann "…" hinter vollständige Titel */
 .txt .new{display:inline;line-height:1;padding:2px 6px}
-#topics button{position:relative;height:44px;padding:0 14px;border-radius:99px;font-size:14px;font-weight:600;white-space:nowrap}
+/* Der Rand ist je Breite so gewählt, dass rechts immer ein Filter angeschnitten ist: So sieht man auf jedem iPhone, dass es dort weitergeht */
+#topics button{position:relative;height:44px;padding:0 clamp(14px,4vw,16px);border-radius:99px;font-size:14px;font-weight:600;white-space:nowrap}@media(min-width:411px){#topics button{padding:0 min(14.5px,10vw - 29.5px)}}
 .thumb{position:absolute!important;left:0;top:4px;bottom:4px;width:0;border-radius:99px;background:var(--lens);box-shadow:inset 0 0 0 .5px var(--rim2);transform-origin:0 0;transition:opacity .2s}
 #tag{height:44px;padding:0 9px 0 17px;align-items:center;gap:9px;font-weight:620;font-size:14.5px;display:flex}#tag svg{width:26px;height:26px;padding:7px;border-radius:50%;background:var(--lens);stroke-width:3}
 .cols{display:flex;gap:14px;align-items:flex-start}.cols>div{flex:1;background:var(--card);border-radius:22px;overflow:hidden}.cols article,.gone>article{background:var(--card)}body>.gone{position:fixed;inset:0;z-index:2;overflow:hidden;pointer-events:none}
@@ -161,7 +162,7 @@ article{position:relative;display:flex;gap:12px;padding:12px}article+article::be
 .quote .av{width:16px;height:16px}.quote .o{margin-top:2px;font-size:13px;color:var(--ink)}
 footer.f{display:flex;align-items:center;gap:6px;height:22px;margin-top:auto;font-size:12.5px;color:var(--dim)}
 .f .av{width:18px;height:18px}.f b{color:var(--ink);font-weight:580;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.f span{flex:1 0 auto;white-space:nowrap}
-.f .ic{z-index:2;position:relative;margin:-11px -7px}.f .ic svg{width:18px;height:18px}.f .ic:last-child{margin-right:-13px}@media(max-width:380px){footer.f{gap:4px}.f .ic{margin-inline:-9px}.f .ic:last-child{margin-right:-15px}}
+.f .ic{z-index:2;position:relative;margin:-11px -7px}.f .ic svg{width:18px;height:18px}.f .ic:last-child{margin-right:-13px}@media(max-width:400px){footer.f{gap:4px}}@media(max-width:380px){footer.f{font-size:12px}.f .ic{margin-inline:-9px}.f .ic:last-child{margin-right:-15px}}
 .ic{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:var(--ink);flex:none;transition:transform .5s var(--spring)}.ic:active{transform:scale(.86)}.ic svg{width:22px;height:22px}
 .ic[aria-pressed=true]{color:var(--hot)}.ic[aria-pressed=true] svg{fill:currentColor}
 
@@ -224,7 +225,7 @@ dialog .bar{display:flex;align-items:center;justify-content:space-between;paddin
 .info{margin:0 10px max(10px,calc(env(safe-area-inset-bottom,0px) - 12px));padding:15px;border-radius:30px;width:min(calc(100% - 20px),620px);align-self:center}.plain #info{margin-inline:auto}
 .info h2{font-size:17.5px;line-height:1.22;font-weight:700;margin:0 0 5px}
 .info .sc{max-height:25vh;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;margin-bottom:14px;scrollbar-width:none}.info .t{color:#ffffffd1;white-space:pre-line;overflow-wrap:anywhere;margin:0;font-size:14.5px}
-.info .w{display:flex;align-items:center;gap:8px;margin:0 0 7px;font-size:13.5px;color:#ffffffd1}.info .w b{color:#fff}.info .av{width:22px;height:22px}.info .quote{margin:10px 0 0;background:#ffffff1f}.info .quote .w{margin:0;font-size:12.5px}.info .quote .o{-webkit-line-clamp:9;white-space:pre-line}
+.info .w{display:flex;align-items:center;gap:8px;margin:0 0 7px;font-size:13.5px;color:#ffffffd1}.info .w b{color:#fff}#tell>.w b{font-weight:700}.info .av{width:22px;height:22px}.info .quote{margin:10px 0 0;background:#ffffff1f}.info .quote .w{margin:0;font-size:12.5px}.info .quote .o{-webkit-line-clamp:9;white-space:pre-line}
 #info{display:flex;flex-direction:column;overflow:hidden}#info .gone{position:absolute;pointer-events:none}#tell{flex:1 1 auto;min-height:0;overflow:hidden}#info>:not(#tell){flex:none}
 .again{margin-top:12px;padding-top:11px;border-top:1px solid #ffffff2b}.again .w{margin-bottom:3px}.plain .again{border-color:var(--line)}
 /* iPhone quer: Bild links in voller Höhe, Leiste und Text rechts */
@@ -232,7 +233,9 @@ dialog .bar{display:flex;align-items:center;justify-content:space-between;paddin
 dialog:not(.plain) #sheet{display:grid;grid-template:"p b" auto "p i" 1fr "d i" auto/1fr minmax(290px,40%);padding:0 max(10px,env(safe-area-inset-right,0px)) 0 max(4px,env(safe-area-inset-left,0px))}
 dialog:not(.plain) .bar{grid-area:b;padding:10px 0 8px}dialog:not(.plain) #slides{grid-area:p;margin:12px 0}dialog:not(.plain) #dots{grid-area:d;margin-bottom:max(4px,calc(env(safe-area-inset-bottom,0px) - 12px))}dialog:not(.plain) #dots:empty{display:none}
 dialog:not(.plain) .info{grid-area:i;align-self:end;width:auto;max-height:calc(100% - 14px);margin:0 0 max(12px,calc(env(safe-area-inset-bottom,0px) - 6px))}dialog:not(.plain) .info .sc{max-height:none;flex:1}dialog:not(.plain) #tell{display:flex;flex-direction:column}
-.plain .sc{max-height:34vh}#tell h2{font-size:16px}#rim{height:60px}}
+.plain .sc{max-height:34vh}#tell h2{font-size:16px}#rim{height:60px}
+/* Quer reicht das Bild bis oben: Die Beschriftung bekommt ein eigenes Feld neben dem Knopf statt auf dem Bild zu liegen */
+#fclose{left:max(12px,env(safe-area-inset-left,0px))}#fnum{left:calc(max(12px,env(safe-area-inset-left,0px)) + 52px);right:auto;padding:0 16px;border-radius:99px;background:#2c2c30cc;text-shadow:none}#fnum:empty{display:none}}
 /* Leiste mit den Leakern */
 .cast{flex:1;gap:2px;touch-action:pan-x;padding:0 4px}.cast:empty{display:none}.cast button{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:60px;max-width:112px;padding:0 4px;color:inherit;opacity:.62;transition:opacity .25s}.cast button:first-child{margin-left:auto}.cast button:last-child{margin-right:auto}
 .cast i{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;box-shadow:0 0 0 0 #fff;transform:scale(.82);transition:transform .5s var(--spring),box-shadow .25s}.cast i .av,.info .cast .av{width:44px;height:44px}.cast span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;line-height:14px}
@@ -275,19 +278,19 @@ dialog:not(.plain) .info{grid-area:i;align-self:end;width:auto;max-height:calc(1
 <dialog id="box" role="dialog" aria-label="Geöffneter Leak" aria-modal="true"><div id="dim"></div><div id="sheet" tabindex="-1" autofocus><i class="soft" id="back"></i><div class="bar"><button class="ic glass" id="close" aria-label="Schließen"><svg><use href="#i-x"/></svg></button><span id="num"></span><div id="cast" class="cast row" role="group" aria-label="Leaker"></div><span style="display:flex;gap:8px;min-width:44px"><button class="ic step glass" id="prev" aria-label="Vorheriges Bild"><svg><use href="#i-prev"/></svg></button><button class="ic step glass" id="next" aria-label="Nächstes Bild"><svg><use href="#i-next"/></svg></button></span></div><div class="row" id="slides"></div><div id="dots" aria-hidden="true"></div><div class="info glass" id="info"></div></div><div id="full" hidden><div id="fbg"></div><div id="reel"></div><button class="ic" id="fclose" aria-label="Vollbild schließen"><svg><use href="#i-x"/></svg></button><span id="fnum"></span></div></dialog><div id="fly" hidden><span><img alt="" decoding="sync"></span><span><img alt="" decoding="sync"></span></div>
 <script>
 {
-const load=()=>fetch('posts.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}),net=load();net.catch(()=>{});
+const load=(s='')=>fetch('posts.json'+s,{cache:s?'no-store':'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}),net=load();net.catch(()=>{});
 // Der zuletzt gespeicherte Stand erscheint sofort, Neues aus dem Netz gleitet danach an seinen Platz
 const kept0='caches'in self?caches.match(new URL('posts.json',location)).then(r=>r?r.json():Promise.reject()):Promise.reject(),data=Promise.any([net,kept0]);data.catch(()=>{});
 history.scrollRestoration='manual';
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),ico=n=>`<svg aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const mix=(a,b,p)=>a+(b-a)*p,clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
-const fold=s=>s.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-const TOPICS={'Alles':null,'Neu':null,'Im Trend':null,'SBCs':/\bSBC/i,'Promos':/wildcard|\bWW\b|team [12]\b|promo|TOTY|TOTW|future stars|birthday|OTW|star performer/i,'Icons & Heroes':/icon|hero\b|heroes/i,'Evos & Objectives':/objective|\bobjs?\b|\bevo/i};
+const fold=s=>s.normalize('NFKD').replace(/[\u0300-\u036f'’‘´`]/g,'').replace(/[-–]/g,' ').toLowerCase().replace(/[øłđßæœı]/g,c=>({ø:'o',ł:'l',đ:'d',ß:'ss',æ:'ae',œ:'oe',ı:'i'})[c]);
+const TOPICS={'Alles':null,'Neu':null,'Im Trend':null,'SBCs':/\bSBC/i,'Promos':/promo|\bTOT[YWS]\b|team of the|team [12]\b|wildcard|\bWW\b|star performer|showdown|running riot|future stars|birthday|destined for glory|ultimate scream|thunderstruck|trailblazer|fantasy|path to glory|ones to watch|\bOTW\b/i,'Icons & Heroes':/icon|hero\b|heroes/i,'Evos & Objectives':/objective|\bobjs?\b|\bevo/i};
 const TABS=[['start','Start','home','EA FC Leaks'],['neu','Leaks','new','Leaks'],['bilder','Bilder','pic','Alle Bilder'],['gemerkt','Gemerkt','save','Gemerkt'],['quellen','Quellen','src','Quellen'],['suche','Suche','find','Suche']];
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 // Gemerkte Leaks bleiben als Text mit X-Link, auch wenn sie nach 7 Tagen aus posts.json fallen
 let keep=store.get('eafc-keep',{});
-const bare=p=>({...p,pics:[],q:p.q&&{...p.q,pics:[]}}),keepSaved=()=>{const k={};for(const id of saved){const p=leaks.find(p=>p.id===id)||keep[id];if(p)k[id]={...bare(p),all:[],ps:(p.ps||[p]).map(bare)}}keep=k;store.set('eafc-keep',k)};
+const bare=({hay,dig,...p})=>({...p,pics:[],q:p.q&&{...p.q,pics:[]}}),keepSaved=()=>{const k={};for(const id of saved){const p=leaks.find(p=>p.id===id)||keep[id];if(p)k[id]={...bare(p),all:[],ps:(p.ps||[p]).map(bare)}}keep=k;store.set('eafc-keep',k)};
 const kept=p=>({hs:[p.handle],ps:[p],all:[],...p});
 // Ein Leak bündelt alle Beiträge mit demselben Inhalt (posts.json: g = Kennung des Leaks, sonst steht der Beitrag für sich).
 // Ab zwei verschiedenen Leakern ist er "Im Trend", solange der erste Beitrag dazu höchstens 24 Stunden alt ist
@@ -302,6 +305,9 @@ const group=()=>{const m=new Map;for(const p of posts)for(const k of p.g.length?
  saved=new Set([...saved].map(id=>leaks.some(l=>l.id===id)?id:leaks.find(l=>l.ps.some(p=>p.id===id))?.id||id))};
 const trend=l=>l.hs.length>1&&l.ts>=Date.now()-864e5;
 let posts=[],accs=[],checked=0,view='start',topic='Alles',who='',saved=new Set(store.get('eafc-saved',[])),pos={};
+// Lädt iOS die App aus dem Hintergrund neu oder erneuert sie sich selbst, geht es an derselben Stelle weiter. Frisch geöffnet beginnt sie auf der Startseite
+const note=()=>{try{sessionStorage.setItem('eafc-ort',JSON.stringify({at:Date.now(),view,topic,who,pos,y:scrollY,q:$('q').value}))}catch{}};
+let back=null;try{const b=JSON.parse(sessionStorage.getItem('eafc-ort'));sessionStorage.removeItem('eafc-ort');if(b&&Date.now()-b.at<18e5&&TABS.some(t=>t[0]===b.view)&&b.topic in TOPICS){back=b;({view,topic,who,pos}=b);$('q').value=b.q;$('qx').hidden=!b.q}}catch{}
 // "Neu" heißt: auf diesem Gerät noch nicht gelesen. Gelesen ist ein Leak erst, wenn er geöffnet wurde (hier oder über den Pfeil auf X)
 // oder wenn alle als gelesen markiert wurden. Vorbeiscrollen zählt nicht. un = alle ungelesenen, daraus kommen Markierungen und Zahlen.
 // neu = was der Filter "Neu" und die Startseite zeigen: Das bleibt innerhalb einer Ansicht stabil, damit ein eben gelesener Leak nicht
@@ -326,7 +332,7 @@ const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'gerade eben':m<
 const split=t=>{const L=t.replace(/[\u{1D400}-\u{1D7FF}]/gu,c=>c.normalize('NFKC')).split('\n').map(s=>s.trim()).filter(s=>s&&!/^(#\w+\s*)+$/.test(s));const h=(L.shift()||'').replace(/^(?:[🚨💣🤯🔥❗‼]|\uFE0F|\s)+/u,'').replace(/\s*#(FC27|FC26|EAFC)\b/gi,'');return[h||'Beitrag ansehen',L.join('\n')]};
 const when=(t,s=0)=>`<time data-t="${+t}" data-s="${s}">${esc(said[s](t))}</time>`;
 // Name und Zeit in einer Zeile: Ist es zu eng, wird der Name gekürzt, nie die Zeit
-const line=(n,t,s)=>`<span class="by"><b>${esc(n)}</b><span>· ${when(t,s)}</span></span>`;
+const line=(n,t,s,more='')=>`<span class="by"><b>${esc(n)}</b><span>· ${when(t,s)}${more}</span></span>`;
 const url=p=>/^https:\/\/x\.com\//.test(p.url)?p.url:'https://x.com/';
 let faces={};
 const av=h=>{const a=faces[h];return a?`<img class="av" src="${esc(a)}" alt="">`:''};
@@ -339,7 +345,7 @@ const quote=q=>q?`<div class="quote"><div class="w">${av(q.handle)}${line(q.name
 // Wer meldet: ein Leaker mit Namen, mehrere als Stapel
 const stack=l=>`<span class="stack">${l.hs.slice(0,3).map(av).join('')}</span>`,by=l=>l.hs.length>1?`${l.hs.length} Leaker`:l.name,face=l=>l.hs.length>1?stack(l):av(l.handle);
 // In der Liste steht der Tag schon darüber, dort reicht die Uhrzeit
-const short=t=>dayKey(t)===dayKey(Date.now())?ago(t):time(t),said=[ago,short,t=>dayKey(t)===dayKey(Date.now())?ago(t):day(t)==='Gestern'?'gestern':dayShort(t)];
+const recent=t=>Date.now()-t<357e4||dayKey(t)===dayKey(Date.now()),said=[ago,t=>recent(t)?ago(t):time(t),t=>recent(t)?ago(t):day(t)==='Gestern'?'gestern':dayShort(t)];
 const names=a=>a[0]+(a.length>1?` +${a.length-1}`:'');
 const card=p=>{const h=head(p),r=orig(p),x=p.all;return `<article data-id="${p.id}">${x.length?`<div class="th"><img src="${esc(x[0].m)}" alt="" loading="lazy" decoding="async">${(n=>n>1?`<span class="cnt">${n}</span>`:'')(x.filter(y=>p.ps[y.n].handle===p.ps[x[0].n].handle).length)}</div>`:''}<div class="txt">${trend(p)?`<div class="rt up">${ico('up')}<span>Im Trend</span></div>`:p.rt?.length?`<div class="rt">${ico('rt')}<span>Repost: ${esc(names(p.rt))}</span></div>`:''}<h3>${unread(p)?'<em class="new">Neu</em> ':''}${esc(h)}</h3>${r&&!p.q?`<p class="o">${esc(r.replace(/\n+/g,' '))}</p>`:''}${ST[p.st]||p.video?`<span class="st">${[ST[p.st],p.video&&'Mit Video auf X'].filter(Boolean).join(' · ')}</span>`:''}${quote(p.q)}<footer class="f">${face(p)}<b>${esc(by(p))}</b><span>${when(p.ts,1)}</span>${save(p)}<a class="ic" href="${esc(url(p))}" target="_blank" rel="noopener" aria-label="Auf X öffnen">${ico('out')}</a></footer></div><button class="hit" data-open="${p.id}" data-i="0" aria-label="${esc(h)} öffnen"></button></article>`};
 const ncol=()=>innerWidth<640?1:innerWidth<1000?2:3;
@@ -352,14 +358,16 @@ const piece=(el,id,html)=>{const kit=el.kit??=new Map,key=html.replace(/<time[^>
  if(o?.key!==key){const n=make1(html);kit.set(id,{key,n});return n}
  const m=o.n.querySelector('.new');if(!un.has(id))m?.remove();else if(!m)o.n.querySelector('h3,.stage')?.insertAdjacentHTML('afterbegin','<em class="new">Neu</em> ');const b=o.n.querySelector('[data-save]');if(b)b.setAttribute('aria-pressed',saved.has(id));const at=html.match(/data-t="\d+/g)||[];o.n.querySelectorAll('time').forEach((t,i)=>t.dataset.t=at[i].slice(8));ticks(o.n);return o.n};
 // Liste füllen: das Sichtbare sofort, der Rest in kleinen Portionen, damit nichts stockt
-const pour=(el,ps,{all,top='',tail=''}={})=>{cancelAnimationFrame(el.job);clearTimeout(el.wait);const cols=ncol();if(el.nc!==cols){el.nc=cols;el.days=new Map}if(el.kit?.size>300)el.kit=new Map;all||=ps.filter(p=>!el.kit?.get(p.id)?.n.isConnected).length<5*cols;let i=0,k0='',L,c=0;const out=top?[make1(top)]:[],lists=new Map;
- const off=el.parentElement.classList.contains('off'),run=n=>{const from=i,put=[];for(;i<ps.length&&i<from+n;i++){const k=day(ps[i].ts);if(k!==k0){let d=el.days.get(k);if(!d){d=[make1(`<h2 class="day">${esc(k)}</h2>`),make1(`<div class="cols">${'<div></div>'.repeat(cols)}</div>`)];el.days.set(k,d)}out.push(...d);lists.set(d[1],L=Array.from({length:cols},()=>[]));k0=k;c=0}const a=piece(el,ps[i].id,card(ps[i]));L[c++%cols].push(a);put.push(a)}
+const pour=(el,ps,{all,top='',tail=''}={})=>{const stop=()=>{cancelAnimationFrame(el.job);clearTimeout(el.wait);el.rush=null},cols=ncol();stop();if(el.nc!==cols){el.nc=cols;el.days=new Map}if(el.kit?.size>300)el.kit=new Map;all||=ps.filter(p=>!el.kit?.get(p.id)?.n.isConnected).length<5*cols;let i=0,k0='',L,c=0;const out=top?[make1(top)]:[],lists=new Map;
+ let off=el.parentElement.id!=='p-'+view;const run=n=>{const from=i,put=[];for(;i<ps.length&&i<from+n;i++){const k=day(ps[i].ts);if(k!==k0){let d=el.days.get(k);if(!d){d=[make1(`<h2 class="day">${esc(k)}</h2>`),make1(`<div class="cols">${'<div></div>'.repeat(cols)}</div>`)];el.days.set(k,d)}out.push(...d);lists.set(d[1],L=Array.from({length:cols},()=>[]));k0=k;c=0}const a=piece(el,ps[i].id,card(ps[i]));L[c++%cols].push(a);put.push(a)}
   if(i>=ps.length&&tail)out.push(make1(tail));for(const[b,l]of lists)l.forEach((x,j)=>weave(b.children[j],x));weave(el,out);
   if(off)put.at(-1)?.getBoundingClientRect()},
- more=()=>{run(off?3:6);if(i<ps.length)el.job=requestAnimationFrame(more)};run(all?1e9:off?3:9*cols);if(i<ps.length)el.wait=setTimeout(more,60)};
+ more=()=>{run(off?3:6);if(i<ps.length)el.job=requestAnimationFrame(more);else el.rush=null};run(all?1e9:off?3:9*cols);if(i<ps.length){el.wait=setTimeout(more,60);
+  // Wird die Ansicht geöffnet, bevor sie fertig ist: gleich so weit füllen, wie man sieht
+  el.rush=all=>{off=false;run(all?1e9:Math.max(6,9*cols-i));if(i>=ps.length)stop()}}};
 const nn=(ps,pre='')=>{const n=ps.filter(unread).length;return n?`${pre}<span class="nn">${n} neu</span>`:''};
 const trends=()=>leaks.filter(trend).sort((a,b)=>b.hot-a.hot),hotIds=()=>leaks.filter(trend).map(l=>l.id).join();
-const calm=matchMedia('(prefers-reduced-motion:reduce)');
+const calm=matchMedia('(prefers-reduced-motion:reduce)'),pace=()=>calm.matches?'auto':'smooth';
 // Animationen stehen auf dem ersten Bild, bis Safari alles gezeichnet hat, und laufen dann los. Sonst fehlt der Anfang der Bewegung
 const roll=(as,n=2)=>{for(const a of as)a.pause();const t=()=>{if(n-->0)return requestAnimationFrame(t);for(const a of as)if(a.playState==='paused')a.play()};t();return as};
 // Inhalt ändern, ohne dass etwas blinkt: Was bleibt, gleitet von der alten an die neue Stelle, was dazukommt, blendet dort ein,
@@ -384,7 +392,7 @@ const drop=(el,l,w)=>{const o=el.lens,to=`translateX(${l}px)`;if(o&&o.l===l&&o.w
  el.run=el.animate(Array.from({length:n},(_,i)=>{const x=q[Math.min(i,q.length-1)],y=z[Math.min(i,z.length-1)];return{transform:`translateX(${x}px) scaleX(${Math.max(.1,(y-x)/w)})`}}),(n-1)*1000/60)};
 const rim=()=>{const s=$('topics'),x=s.scrollLeft,m=s.scrollWidth-s.clientWidth;s.style.setProperty('--l',clamp(x,0,26)+'px');s.style.setProperty('--r',clamp(m-x,0,26)+'px')};$('topics').addEventListener('scroll',rim,{passive:true});
 const glide=()=>{const n=TABS.findIndex(t=>t[0]===view),l=$('nav').firstElementChild,w=($('nav').clientWidth-8)/5;l.style.opacity=n>4?0:'';if(n<5)drop(l,n*w,w);
- const on=$('topics').querySelector('[aria-pressed=true]');if(view==='neu'&&on?.offsetWidth){drop($('topics').firstElementChild,on.offsetLeft,on.offsetWidth);const s=$('topics');s.scrollTo({left:on.offsetLeft-(s.clientWidth-on.offsetWidth)/2,behavior:calm.matches?'auto':'smooth'});rim()}};
+ const on=$('topics').querySelector('[aria-pressed=true]');if(view==='neu'&&on?.offsetWidth){drop($('topics').firstElementChild,on.offsetLeft,on.offsetWidth);const s=$('topics');s.scrollTo({left:on.offsetLeft-(s.clientWidth-on.offsetWidth)/2,behavior:pace()});rim()}};
 // Kleinarbeit auf freie Momente verteilen, höchstens wenige Millisekunden je Bild
 const jobs=[];let busyJobs=false;const later=f=>{jobs.push(f);if(busyJobs)return;busyJobs=true;const t=()=>{const s=performance.now();while(jobs.length&&performance.now()-s<4)jobs.shift()();jobs.length?requestAnimationFrame(t):busyJobs=false};requestAnimationFrame(t)};
 // Weiche Farbfläche aus einem Bild: 6×6 Mittelwerte, etwas kräftiger und dunkler, dann weich hochgezogen und als fertiges Bild hinterlegt.
@@ -422,7 +430,7 @@ const trCard=(o,i)=>{const x=o.all[0];return`<button data-open="${o.id}" data-i=
 const drawStart=()=>{drawHero();const tr=trends();
  if(!same('start',ver,today(),tr.map(l=>l.id))){const T=$('trends');T.hidden=!tr.length;
   if(!T.firstElementChild)T.innerHTML=`<div class="hdr"><h2>${ico('up')}Im Trend</h2><button class="more" data-topic="Im Trend"></button></div><div class="row edge tr" tabindex="0" aria-label="Im Trend"></div>`;
-  const row=T.lastElementChild,had=new Set(row.children),x0=row.scrollLeft;T.querySelector('.more').innerHTML=`Alle ${tr.length}${ico('next')}`;weave(row,tr.slice(0,12).map((o,i)=>piece(row,o.id,trCard(o,i))));prune(row);if(had.size)row.scrollLeft=x0;tinge(row,had,{dark:.35});crisp();
+  const row=T.lastElementChild,had=new Set(row.children),x0=row.scrollLeft;const all=T.querySelector('.more');all.hidden=tr.length<2;all.innerHTML=`Alle ${tr.length}${ico('next')}`;weave(row,tr.slice(0,12).map((o,i)=>piece(row,o.id,trCard(o,i))));prune(row);if(had.size)row.scrollLeft=x0;tinge(row,had,{dark:.35});crisp();
   const used=new Set;const h=`<div class="hdr"><h2>Themen</h2><button class="more" data-topic="Alles">Alle ${leaks.length} Leaks${ico('next')}</button></div><div class="tms">${Object.keys(TOPICS).filter(t=>TOPICS[t]).map(t=>{const ps=themed(t),x=ps.find(p=>p.pics.length&&!used.has(p.id)&&!p.k.some(k=>used.has(k)))||ps.find(p=>p.pics.length);if(x)[x.id,...x.k].forEach(k=>used.add(k));return`<button class="tm" data-topic="${esc(t)}"><span><b>${esc(t)}</b><small></small></span>${x?`<img src="${esc(x.all[0].m)}" alt="" loading="lazy" decoding="async">`:''}</button>`}).join('')}</div>`;if($('themes').was!==h)$('themes').innerHTML=$('themes').was=h}
  for(const b of $('themes').querySelectorAll('.tm')){const h=counts(themed(b.dataset.topic)),e=b.querySelector('small');if(e.innerHTML!==h)e.innerHTML=h}stale($('trends'))};
 // Quellen: je Leaker, was er geliefert hat und wann er zuletzt erreicht wurde.
@@ -432,15 +440,15 @@ const xl=h=>`<a class="ic" href="https://x.com/${encodeURIComponent(h)}" target=
 const drawSources=el=>{const rows=accs.map(a=>({...a,...tally(a.handle)})).sort((a,b)=>b.last-a.last),up=accs.filter(a=>a.okAt&&a.okAt===checked).length,more=new Map;
  for(const p of posts)if(!accs.some(a=>a.handle===p.handle)){const m=more.get(p.handle)||{name:p.name,via:new Set};for(const h of p.rt)m.via.add(h);more.set(p.handle,m)}
  const extra=[...more].map(([h,m])=>({h,...m,...tally(h)})).sort((a,b)=>b.n-a.n||b.last-a.last);
- el.innerHTML=`<div class="upd"><i class="led${up<accs.length?' off':''}"></i><span><b>${up} von ${accs.length} Leakern erreicht</b><small id="due">${due()}</small></span></div><div class="two"><section><h2 class="sub">Leaker</h2><div class="box">${rows.map(a=>`<div class="lk${a.neu?' fresh':''}"><i>${av(a.handle)||'<span class="av"></span>'}</i><div><h3>${esc(a.name)}${a.neu?` <em class="new">${a.neu} neu</em>`:''}</h3><p>@${esc(a.handle)}${a.n?` · ${leakN(a.n)}`:''}</p><p>${a.n?`Letzter Leak ${when(a.last)}`:'Keine Leaks in den letzten 7 Tagen'}</p><p><i class="led${a.okAt===checked?'':' off'}"></i>${a.okAt?(a.okAt===checked?'Aktualisiert ':'Zuletzt erreicht ')+when(a.okAt):'Noch nicht erreicht'}</p></div>${xl(a.handle)}${a.n?`<button class="hit" data-who="${esc(a.handle)}" aria-label="Leaks von ${esc(a.name)} zeigen"></button>`:''}</div>`).join('')}</div></section><section>${extra.length?`<h2 class="sub">Über Reposts dabei</h2><div class="box">${extra.map(a=>`<div class="lk xs"><i>${av(a.h)||'<span class="av"></span>'}</i><div><h3>${esc(a.name)}</h3><p>${leakN(a.n)}${a.via.size?` · geteilt von ${esc(names([...a.via]))}`:''}</p></div>${xl(a.h)}<button class="hit" data-who="${esc(a.h)}" aria-label="Leaks von ${esc(a.name)} zeigen"></button></div>`).join('')}</div>`:''}<h2 class="sub">Gut zu wissen</h2><div class="box how"><div><h3>Leaks sind unbestätigt</h3><p>Sicher ist ein Inhalt erst, wenn EA ihn veröffentlicht. Werte und PlayStyles auf den Grafiken sind oft Vorhersagen.</p></div><div><h3>Im Trend</h3><p>Melden mehrere Leaker dasselbe, steht es hier als ein Leak. Im Trend ist er, solange der erste Beitrag dazu höchstens 24 Stunden alt ist. Leaker schreiben auch voneinander ab, ein Beweis ist das also nicht.</p></div><div><h3>Woher die Daten kommen</h3><p>Die Beiträge stammen von X und werden stündlich über FxTwitter abgerufen. Nach 7 Tagen verschwinden sie, gemerkte Leaks bleiben als Text. Vergrößerst du ein Bild, lädt die Seite das Original direkt von X.</p></div><div><h3>Inoffiziell</h3><p>Diese Seite gehört nicht zu EA und ist nicht mit EA verbunden. Bilder und Texte gehören ihren Urhebern, jeder Leak führt zum Originalbeitrag auf X.</p></div></div></section></div>`};
-const make=(v,all)=>{const el=$('f-'+v),mine=mineOf();
+ el.innerHTML=`<div class="upd"><i class="led${up<accs.length?' off':''}"></i><span><b>${up} von ${accs.length} Leakern erreicht</b><small id="due">${due()}</small></span></div><div class="two"><section><h2 class="sub">Leaker</h2><div class="box">${rows.map(a=>`<div class="lk${a.neu?' fresh':''}"><i>${av(a.handle)||'<span class="av"></span>'}</i><div><h3>${esc(a.name)}${a.neu?` <em class="new">${a.neu} neu</em>`:''}</h3><p>@${esc(a.handle)}${a.n?` · ${leakN(a.n)}`:''}</p><p>${a.n?`Letzter Leak ${when(a.last)}`:'Keine Leaks in den letzten 7 Tagen'}</p><p><i class="led${a.okAt===checked?'':' off'}"></i>${a.okAt?(a.okAt===checked?'Aktualisiert ':'Zuletzt erreicht ')+when(a.okAt):'Noch nicht erreicht'}</p></div>${xl(a.handle)}${a.n?`<button class="hit" data-who="${esc(a.handle)}" aria-label="Leaks von ${esc(a.name)} zeigen"></button>`:''}</div>`).join('')}</div></section><section>${extra.length?`<h2 class="sub">Über Reposts dabei</h2><div class="box">${extra.map(a=>`<div class="lk xs"><i>${av(a.h)||'<span class="av"></span>'}</i><div><h3>${esc(a.name)}</h3><p>${leakN(a.n)}${a.via.size?` · geteilt von ${esc(names([...a.via]))}`:''}</p></div>${xl(a.h)}<button class="hit" data-who="${esc(a.h)}" aria-label="Leaks von ${esc(a.name)} zeigen"></button></div>`).join('')}</div>`:''}<h2 class="sub">Gut zu wissen</h2><div class="box how"><div><h3>Leaks sind unbestätigt</h3><p>Sicher ist ein Inhalt erst, wenn EA ihn veröffentlicht. Werte und PlayStyles auf den Grafiken sind oft Vorhersagen.</p></div><div><h3>Im Trend</h3><p>Melden mehrere Leaker dasselbe, steht es hier als ein Leak. Im Trend ist er, solange der erste Beitrag dazu höchstens 24&nbsp;Stunden alt ist. Leaker schreiben auch voneinander ab, ein Beweis ist das also nicht.</p></div><div><h3>Woher die Daten kommen</h3><p>Die Beiträge stammen von&nbsp;X und werden stündlich über FxTwitter abgerufen. Nach 7&nbsp;Tagen verschwinden sie, gemerkte Leaks bleiben als Text. Vergrößerst du ein Bild, lädt die Seite das Original direkt von&nbsp;X.</p></div><div><h3>Inoffiziell</h3><p>Diese Seite gehört nicht zu EA und ist nicht mit EA verbunden. Bilder und Texte gehören ihren Urhebern, jeder Leak führt zum Originalbeitrag auf&nbsp;X.</p></div></div></section></div>`};
+const make=(v,all)=>{const el=$('f-'+v),mine=mineOf(),idle=()=>{if(v===view)el.rush?.(all);stale(el)};
  if(v==='start')return drawStart();
- if(v==='neu'){if(same(v,ver,today(),topic,who,ncol(),topic==='Neu'?ids(neu):'',hotIds(),!!undo))return stale(el);const r=TOPICS[topic],only=topic==='Neu',ps=topic==='Im Trend'?trends().filter(l=>mine.includes(l)).map(l=>({...l,ts:l.hot})):mine.filter(p=>only?fresh(p):!r||r.test(hay(p)));
+ if(v==='neu'){if(same(v,ver,today(),topic,who,ncol(),topic==='Neu'?ids(neu):'',hotIds(),!!undo))return idle();const r=TOPICS[topic],only=topic==='Neu',ps=topic==='Im Trend'?trends().filter(l=>mine.includes(l)).map(l=>({...l,ts:l.hot})):mine.filter(p=>only?fresh(p):!r||r.test(hay(p)));
   ps.length?pour(el,ps,{all,top:only?`<button class="all tick" data-read>${ico('ok')}Alle gelesen</button>`:undo?'<button class="all tick" data-undo>Rückgängig</button>':'',tail:only?'<button class="all" data-read>Alle als gelesen markieren</button>':''}):pour(el,[],{tail:empty('new','Nichts gefunden',who?'Zu diesem Thema hat dieser Leaker gerade nichts gepostet.':'Zu diesem Thema gibt es gerade keine Leaks.')})}
  else if(v==='bilder'){if(same(v,ver,who))return;const once=new Set,ts=mine.flatMap(p=>p.all.map((x,i)=>!x.who||who&&x.who!==who||once.has(x.f)?'':once.add(x.f)&&piece(el,p.id+'/'+x.f,`<button class="tile" data-open="${p.id}" data-i="${i}" aria-label="${esc(head(p))}"><img src="${esc(x.s)}" alt="" loading="lazy" decoding="async"></button>`))).filter(Boolean);if(ts.length){if(!el.querySelector('.grid'))el.innerHTML='<div class="grid"></div>';weave(el.firstElementChild,ts);if(!who)prune(el)}else el.innerHTML=empty('pic','Keine Bilder','Von diesem Leaker gibt es gerade keine Bilder.')}
  else if(v==='quellen'){if(!same(v,ver,today(),ids(un),checked,accs.map(a=>a.okAt)))drawSources(el)}
- else if(v==='gemerkt'){if(same(v,ver,today(),ids(saved),ncol(),hotIds()))return stale(el);const ps=[...leaks.filter(p=>saved.has(p.id)),...Object.values(keep).filter(p=>saved.has(p.id)&&!leaks.some(x=>x.id===p.id)).map(kept)].sort((a,b)=>b.ts-a.ts);pour(el,ps,{all,tail:ps.length?'':empty('save','Noch nichts gemerkt','Tippe bei einem Leak auf das Lesezeichen, dann findest du ihn hier wieder.')})}
- else{const q=fold($('q').value.trim());if(same(v,ver,today(),q,ncol(),hotIds()))return stale(el);const ps=q?leaks.filter(p=>fold(hay(p)).includes(q)):leaks;pour(el,ps,{all,tail:ps.length?'':empty('find','Kein Treffer','Prüfe die Schreibweise. Namen, die nur auf einem Bild stehen, findet die Suche nicht.')})}};
+ else if(v==='gemerkt'){if(same(v,ver,today(),ids(saved),ncol(),hotIds()))return idle();const ps=[...leaks.filter(p=>saved.has(p.id)),...Object.values(keep).filter(p=>saved.has(p.id)&&!leaks.some(x=>x.id===p.id)).map(kept)].sort((a,b)=>b.ts-a.ts);pour(el,ps,{all,tail:ps.length?'':empty('save','Noch nichts gemerkt','Tippe bei einem Leak auf das Lesezeichen, dann findest du ihn hier wieder.')})}
+ else{const q=fold($('q').value.trim()),w=q.split(/\s+/);if(same(v,ver,today(),q,ncol(),hotIds()))return idle();const ps=q?leaks.filter(p=>w.every(x=>(p.dig??=fold(hay(p))).includes(x))):leaks;pour(el,ps,{all,tail:ps.length?'':empty('find','Kein Treffer','Prüfe die Schreibweise. Namen, die nur auf einem Bild stehen, findet die Suche nicht.')})}};
 const drawWho=()=>{const w=$('who');w.hidden=view!=='bilder';
  if(!same('who',ver))w.innerHTML=`<button data-who=""><i>${ico('new')}</i><span>Alle</span></button>`+accs.filter(a=>leaks.some(l=>l.hs.includes(a.handle)||l.rt.includes(a.handle))).map(a=>`<button data-who="${esc(a.handle)}"><i>${a.avatar?`<img src="${esc(a.avatar)}" alt="">`:''}</i><span>${esc(a.handle)}</span></button>`).join('');
  const hot=new Set(leaks.filter(unread).flatMap(l=>l.hs));for(const b of w.children){const h=b.dataset.who;b.setAttribute('aria-pressed',who===h);b.classList.toggle('fresh',hot.has(h))}};
@@ -458,7 +466,7 @@ function draw(all){
 const steady=()=>{const y0=scrollY,P=$('p-'+view),e=y0>80&&[...P.querySelectorAll('[data-id],.tile,.tm,.tr,.lk')].find(e=>e.getBoundingClientRect().bottom>90),t=e&&e.getBoundingClientRect().top;draw(y0>0);
  const n=e&&(e.isConnected?e:e.dataset.id&&P.querySelector(`[data-id="${e.dataset.id}"]`)),y=n?scrollY+n.getBoundingClientRect().top-t:y0;ly=y;if(Math.abs(y-scrollY)>.5)scrollTo(0,y)};
 // Übrige Ansichten in Ruhe vorbereiten, dann ist der erste Tabwechsel sofort da
-const ahead=()=>{for(const l of leaks.slice(0,8))if(l.all[0])new Image().src=l.all[0].m;for(const[i,v]of['neu','quellen','suche','bilder'].entries())setTimeout(()=>{if(v!==view&&!cur)later(()=>make(v))},700+i*400);setTimeout(drill,2500)};
+const ahead=()=>{for(const l of leaks.slice(0,8))if(l.all[0])new Image().src=l.all[0].m;for(const[i,v]of['start','neu','quellen','suche','bilder'].filter(v=>v!==view).entries())setTimeout(()=>{if(v!==view&&!cur)later(()=>make(v))},700+i*400);setTimeout(drill,2500)};
 // Bleibt die Seite offen: neu zeichnen, sobald ein Trend abläuft oder ein neuer Tag beginnt, sonst nur die Uhrzeiten nachstellen
 const stamp=()=>today()+hotIds();
 let drawn='',cur=null,src=null,F=null,busy=false,ani=null,flight=null,dy=0,idx=-1;
@@ -482,14 +490,14 @@ let landed=null;const land=()=>{const f=landed;landed=null;f?.()},arrive=()=>{fl
 const speed=h=>{const b=h[h.length-1],a=h.find(s=>b&&b[0]-s[0]<90)||b;return b&&performance.now()-b[0]<70&&b[0]>a[0]?[(b[1]-a[1])/(b[0]-a[0]),(b[2]-a[2])/(b[0]-a[0])]:[0,0]};
 
 // Beim Ziehen über den Rand meldet das iPhone auch Stellen vor dem ersten und hinter dem letzten Bild
-const at=()=>clamp(Math.round(sl.scrollLeft/(sl.clientWidth||1)),0,sl.children.length-1),shot=i=>sl.children[i]?.firstElementChild,step=d=>sl.scrollTo({left:(at()+d)*sl.clientWidth,behavior:'smooth'});
+const at=()=>clamp(Math.round(sl.scrollLeft/(sl.clientWidth||1)),0,sl.children.length-1),shot=i=>sl.children[i]?.firstElementChild,step=d=>sl.scrollTo({left:(at()+d)*sl.clientWidth,behavior:pace()});
 const isPlain=()=>box.classList.contains('plain');
 // Mehrere Leaker: oben eine Leiste mit Profilbildern. Gezeigt wird immer nur, was der gewählte Leaker gepostet hat, aufgebaut wie ein einzelner Beitrag
 const multi=()=>cur.hs.length>1,mine=()=>cur.ps.filter(p=>p.handle===cur.h);
 const cast=()=>cur.hs.map(h=>`<button data-pick="${esc(h)}" aria-pressed="${h===cur.h}" aria-label="Beitrag von ${esc(h)} zeigen"><i>${av(h)||ico('new')}</i><span>@${esc(h)}</span></button>`).join('');
 const shutter=()=>`<button class="ic" data-shut aria-label="Schließen">${ico('x')}</button>`;
 const tell=()=>{const[o,...more]=mine(),flat=!cur.all.length,early=multi()&&cur.ps.every(p=>p.ts>=o.ts),note=[ST[o.st],o.video&&'Mit Video auf X'].filter(Boolean).join(' · ');
- $('tell').innerHTML=(flat&&!multi()?'':`<p class="w">${av(o.handle)}<span><b>${esc(o.name)}</b> · ${esc(ago(o.ts))}${early?' · zuerst':''}</span></p>`)+`<h2>${esc(head(o))}</h2><div class="sc"><p class="t">${esc(o.text)}</p>${note&&flat?`<span class="st">${note}</span>`:''}${quote(o.q)}${more.map(p=>`<div class="again"><p class="w"><span>Weiterer Beitrag · ${esc(ago(p.ts))}</span></p><p class="t">${esc(p.text)}</p>${quote(p.q)}</div>`).join('')}</div>`;$('info').querySelector('.go').href=url(o)};
+ $('tell').innerHTML=(flat&&!multi()?'':`<p class="w">${av(o.handle)}${line(o.name,o.ts,0,early?' · zuerst':'')}</p>`)+`<h2>${esc(head(o))}</h2><div class="sc"><p class="t">${esc(o.text)}</p>${note&&flat?`<span class="st">${note}</span>`:''}${quote(o.q)}${more.map(p=>`<div class="again"><p class="w"><span>Weiterer Beitrag · ${when(p.ts)}</span></p><p class="t">${esc(p.text)}</p>${quote(p.q)}</div>`).join('')}</div>`;$('info').querySelector('.go').href=url(o)};
 const info=()=>{const c=cur,flat=!c.all.length,m=multi();box.classList.toggle('many',m);$('cast').innerHTML=m&&!flat?cast():'';
  $('info').innerHTML=(flat?`<i class="grab"></i>${m?`<div class="top"><div class="cast row">${cast()}</div>${shutter()}</div>`:`<div class="hd">${av(c.handle)}<span><b>${esc(c.name)}</b><small>@${esc(c.handle)} · ${esc(dayMid(c.ts))}, ${esc(time(c.ts))}</small></span>${shutter()}</div>`}`:'')+`<div id="tell"></div><div class="a"><a class="go" target="_blank" rel="noopener">Auf X öffnen</a>${save(c)}</div>`;tell()};
 const label=i=>{const n=cur.pics.length;return[n>1&&`${i+1} von ${n}`,multi()&&mine()[0].name,cur.pics[i]?.by].filter(Boolean).join(' · ')};
@@ -514,7 +522,8 @@ const fly=(img,pic,out,v,done,p0=out?0:1,off)=>{const y0=scrollY,b=img.getBoundi
  inner=p=>{const{X,Y,sx,sy}=at(p),z=mix(1,s,p);return{transform:`translate3d(${(mix(A.x,C.x,p)-X)/sx}px,${(mix(A.y,C.y,p)-Y)/sy}px,0) scale(${z/sx},${z/sy})`}},
  round=p=>{const{sx,sy}=at(p),q=Math.max(0,mix(18,rad,p)),u=melt?Math.max(0,mix(18,0,p)):q;return{borderRadius:`${q/sx}px ${q/sx}px ${u/sx}px ${u/sx}px/${q/sy}px ${q/sy}px ${u/sy}px ${u/sy}px`}};
  return settle(p0,out?1:0,out?clamp(v/((C.y-A.y)||1),-.004,.012):0,[[flyer,frame],...ims.map(im=>[im,inner]),...(melt?[[veil,p=>({opacity:clamp((.85-p)/.6,0,1)})]]:[]),[flyer,round]],()=>{flight=null;done()},out?{cut:.002,K:440,C:39}:{e:.002,lag:2,off})};
-const fade=(e,a,b,ms)=>{if(calm.matches){e.style.opacity=b;return}e.style.opacity=a;const n=e.animate({opacity:[a,b]},{duration:ms,easing:'ease-out',fill:'both'});n.onfinish=()=>{e.style.opacity=b;n.cancel()}};
+// Safari meldet das Ende einer Blende manchmal erst nach dem Aufräumen, deshalb zählt immer nur die letzte
+const fade=(e,a,b,ms)=>{if(calm.matches){e.style.opacity=b;return}e.fade?.cancel();e.style.opacity=a;const n=e.fade=e.animate({opacity:[a,b]},{duration:ms,easing:'ease-out',fill:'both'});n.onfinish=()=>{if(e.fade!==n)return;e.fade=null;e.style.opacity=b;n.cancel()}};
 
 // Bilder des ausgewählten Beitrags einsetzen; ohne Bild steht dort nur ein Hinweis
 const fill=i=>{const p=cur,n=p.pics.length,o=mine()[0];$('dots').innerHTML=n>1?p.pics.map(()=>'<i></i>').join(''):'';
@@ -528,7 +537,7 @@ const part=d=>{const t=$('tell'),g=t.cloneNode(true),el=$('info'),m=!isPlain()&&
   const b=flyer.animate({opacity:[1,0],transform:[at(0),at(-d*24)]},{duration:260,easing:'cubic-bezier(.5,0,.8,.6)',fill:'forwards'});landed=()=>{b.onfinish=null;b.cancel();flyer.hidden=true;flyer.style.cssText=im.style.cssText=''};b.onfinish=land;as.push(b)}return as};
 const pick=h=>{if(!cur||busy||F||h===cur.h||!cur.hs.includes(h))return;arrive();if(src)src.style.opacity='';const d=cur.hs.indexOf(h)>cur.hs.indexOf(cur.h)?1:-1,el=$('info');el.grow?.cancel();const was=el.offsetHeight,gone=calm.matches?[]:part(d);
  cur.h=h;cur.pics=cur.all.filter(x=>cur.ps[x.n].handle===h);
- for(const b of sheet.querySelectorAll('[data-pick]')){const on=b.dataset.pick===h;b.setAttribute('aria-pressed',on);if(on){const c=b.parentElement;c.scrollTo({left:b.offsetLeft-(c.clientWidth-b.offsetWidth)/2,behavior:calm.matches?'auto':'smooth'})}}
+ for(const b of sheet.querySelectorAll('[data-pick]')){const on=b.dataset.pick===h;b.setAttribute('aria-pressed',on);if(on){const c=b.parentElement;c.scrollTo({left:b.offsetLeft-(c.clientWidth-b.offsetWidth)/2,behavior:pace()})}}
  tell();if(!isPlain()){fill(0);fit();sl.scrollLeft=0;idx=-1;count();if(cur.pics.length)near(0,shot)}
  if(calm.matches)return;const now=el.offsetHeight,slide=(e,x)=>{e.getAnimations().forEach(a=>a.cancel());return e.animate({opacity:[0,1],transform:[`translate3d(${d*x}px,0,0)`,'none']},{duration:420,easing:SPRING})};
  if(was!==now)gone.push(el.grow=el.animate({height:[was+'px',now+'px']},{duration:420,easing:'cubic-bezier(.32,.72,0,1)'}));gone.push(slide($('tell'),16));if(!isPlain())gone.push(slide(sl,32));roll(gone)};
@@ -550,13 +559,17 @@ const shut=(v=0)=>{if(!cur||busy)return;busy=true;land();const y=ani?ani.stop():
  const i=at(),back=!isPlain()&&cur.pics[i]?.f===cur.from&&seen(src),p0=back&&flight?clamp(flight.stop(),0,1):0;if(!back)flight?.finish();
  if(back){dress(false);fade(sheet,+getComputedStyle(sheet).opacity,0,200);fade(dim,+getComputedStyle(dim).opacity,0,260);flight=fly(shot(i),back,1,v,()=>{back.style.opacity='';hold(()=>{if(cur!==c)return;if(calm.matches)return bye();flyer.animate({opacity:[1,0]},{duration:80,easing:'ease-out',fill:'forwards'}).onfinish=()=>cur===c&&bye()},2)},p0)}
  else{if(src)src.style.opacity='';ani=settle(y,low(),v,pull(),()=>bye(),{cut:.004})}if(busy)free()};
+// Im Tab "Gemerkt" zieht die Liste nach, sobald sie nicht mehr zu den Lesezeichen passt, auch wenn das im geöffneten Leak geschah
+const sweep=()=>{const a=[...$('f-gemerkt').querySelectorAll('[data-id]')];if(view==='gemerkt'&&!cur&&(a.length!==saved.size||a.some(a=>!saved.has(a.dataset.id))))shift($('p-gemerkt'),parts(view),()=>draw(true))};
 // Aufräumen nach der Landung, oder sofort, sobald etwas anderes angetippt wird
-const bye=()=>{if(!busy||!cur)return;ani?.stop();flight?.stop();const keysOn=document.documentElement.classList.contains('keys'),done=view==='start'&&document.querySelector(`.hero>button[data-open="${cur.id}"]`),was=cur.was;free();box.close();if(!keysOn)document.activeElement?.blur();
- if(src)src.style.opacity='';cur=src=F=ani=flight=landed=null;busy=false;dy=0;sl.innerHTML=reel.innerHTML='';full.hidden=flyer.hidden=true;box.classList.remove('held','bye');for(const e of[sheet,dim,flyer,...flyer.querySelectorAll('*'),...trim().map(t=>t[0])]){e.getAnimations().forEach(a=>a.cancel());e.style.cssText=''}
- if(done){const next=()=>{if(view!=='start'||cur||!done.isConnected)return;recount();shift($('p-start'),'.hero>button,.none,#trends,#themes',()=>{done.remove();draw()})};
-  if(calm.matches)next();else{done.style.opacity=0;done.animate({opacity:[1,0],transform:['none','scale(.9)']},{duration:200,easing:'ease-in'}).onfinish=()=>{next();done.style.opacity=''}}}
+const bye=()=>{if(!busy||!cur)return;ani?.stop();flight?.stop();const keysOn=document.documentElement.classList.contains('keys'),done=view==='start'?[...$('hero').querySelectorAll('.hero>button')].filter(b=>!un.has(b.dataset.open)):[],was=cur.was;free();box.close();if(!keysOn)document.activeElement?.blur();
+ if(src)src.style.opacity='';cur=src=F=ani=flight=landed=null;busy=false;dy=0;sl.innerHTML=reel.innerHTML='';full.hidden=flyer.hidden=true;box.classList.remove('held','bye');for(const e of[sheet,dim,flyer,...flyer.querySelectorAll('*'),...trim().map(t=>t[0])]){e.getAnimations().forEach(a=>a.cancel());e.fade=null;e.style.cssText=''}
+ // Gelesene Leaks verlassen die Reihe auf der Startseite
+ if(done.length){const next=()=>{if(view!=='start'||cur)return;recount();shift($('p-start'),'.hero>button,.none,#trends,#themes',()=>{for(const b of done)b.remove();draw()})};
+  if(calm.matches)next();else done.map(b=>{b.style.opacity=0;return b.animate({opacity:[1,0],transform:['none','scale(.9)']},{duration:200,easing:'ease-in'})})[0].onfinish=()=>{next();for(const b of done)b.style.opacity=''}}
  // Steht der Leak oben gerade nicht in der Reihe, ziehen nur die Zahlen und die Ringe um die Leaker nach
- else if(was)later(()=>{if(cur)return;if(view==='start'){recount();draw(true)}else drawWho()})};
+ else if(was)later(()=>{if(cur)return;if(view==='start'){recount();draw(true)}else drawWho()});
+ sweep()};
 sl.onscroll=()=>cur&&count();
 sl.onclick=e=>{if(e.target.tagName==='IMG')openFull(at())};
 
@@ -650,8 +663,11 @@ document.addEventListener('click',e=>{const a=e.target.closest('article a[href]'
  if(d.open)open(d.open,+d.i||0,b);
  else if('read'in d)readAll();
  else if('undo'in d)unreadAll();
- else if(d.save){saved.has(d.save)?saved.delete(d.save):saved.add(d.save);store.set('eafc-saved',[...saved]);keepSaved();document.querySelectorAll(`[data-save="${d.save}"]`).forEach(x=>{x.setAttribute('aria-pressed',saved.has(d.save));if(saved.has(d.save))pop(x.firstElementChild,.6)});const a1=view==='gemerkt'&&!cur&&b.closest('article'),a=a1&&(a1.parentElement.children.length>1?a1:a1.parentElement);if(a&&!calm.matches){const n=a.animate({opacity:[1,0],transform:['none','scale(.96)']},{duration:180,easing:'ease-in',fill:'forwards'});n.onfinish=()=>{if(view==='gemerkt'&&!cur)shift($('p-gemerkt'),parts(view),()=>draw(true));n.cancel()}}else if(view==='gemerkt'&&!cur)draw(true)}
- else if(d.view){if(document.body.classList.contains('min')&&d.view===view){document.body.classList.remove('min');return}if(d.view===view){scrollTo({top:0,behavior:'smooth'});return}if(who&&d.view==='start'){pos[view]=0;const a=view;who='';show(d.view);pos[a]=0}else show(d.view);if(view==='suche')$('q').focus({preventScroll:true})}
+ else if(d.save){const on=!saved.delete(d.save);if(on)saved.add(d.save);store.set('eafc-saved',[...saved]);keepSaved();document.querySelectorAll(`[data-save="${d.save}"]`).forEach(x=>{x.setAttribute('aria-pressed',on);if(on)pop(x.firstElementChild,.6)});
+  // Sofort wieder angetippt: Die Karte kehrt auf halbem Weg um
+  if(b.fade)return b.fade.reverse();const c=!on&&view==='gemerkt'&&!cur&&!calm.matches&&b.closest('article');if(!c)return sweep();
+  const a=c.parentElement.children.length>1?c:c.parentElement,n=b.fade=a.animate({opacity:[1,0],transform:['none','scale(.96)']},{duration:180,easing:'ease-in',fill:'forwards'});n.onfinish=()=>{b.fade=null;sweep();n.cancel()}}
+ else if(d.view){if(document.body.classList.contains('min')&&d.view===view){document.body.classList.remove('min');return}if(d.view===view){scrollTo({top:0,behavior:pace()});return}if(who&&d.view==='start'){pos[view]=0;const a=view;who='';show(d.view);pos[a]=0}else show(d.view);if(view==='suche')$('q').focus({preventScroll:true})}
  else if('who'in d){if(view!=='bilder'){who=d.who;topic='Alles';show('neu',0)}else{who=who===d.who?'':d.who;refilter()}}
  else if('tag'in d){who='';refilter(()=>scrollTo(0,0))}
  else if(d.topic&&view!=='neu'){who='';topic=d.topic;show('neu',0)}
@@ -684,27 +700,27 @@ q.oninput=()=>{wipe.hidden=!q.value;clearTimeout(wait);wait=setTimeout(()=>posts
 addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{const wide=iw!==innerWidth;iw=innerWidth;if(posts.length&&wide)draw(true);if(cur&&!busy){fit();sl.scrollLeft=Math.max(0,idx)*sl.clientWidth;if(F&&!F.shut)build(F.i)}},120)});
 let ly=0,run=0;addEventListener('scroll',()=>{moved=performance.now();const y=clamp(scrollY,0,document.documentElement.scrollHeight-innerHeight),d=y-ly;if(!d)return;ly=y;run=Math.sign(d)===Math.sign(run)?run+d:d;const c=document.body.classList;c.toggle('far',y>150);if(run>50&&y>320&&view!=='suche')c.add('min');else if(run<-24||y<80)c.remove('min')},{passive:true});
 $('nav').addEventListener('focusin',e=>{if(document.documentElement.classList.contains('keys'))document.body.classList.remove('min')});
-// Tastatur oder Finger: steuert den Fokusrahmen
+// Tastatur oder Finger: steuert den Fokusrahmen. Neue Daten warten, solange gerade getippt oder gescrollt wird (moved)
 const keys=on=>document.documentElement.classList.toggle('keys',on);
-addEventListener('keydown',e=>{if(e.key==='Tab'||e.key.startsWith('Arrow'))keys(true)},true);for(const t of['pointerdown','touchstart'])addEventListener(t,()=>keys(false),{capture:true,passive:true});
+addEventListener('keydown',e=>{if(e.key==='Tab'||e.key.startsWith('Arrow'))keys(true)},true);for(const t of['pointerdown','touchstart'])addEventListener(t,()=>{keys(false);moved=performance.now()},{capture:true,passive:true});
 // Licht unter dem Finger
 addEventListener('pointerdown',e=>{const g=e.target.closest?.('.glass');if(!g)return;const r=g.getBoundingClientRect();g.style.setProperty('--x',e.clientX-r.left+'px');g.style.setProperty('--y',e.clientY-r.top+'px')},{passive:true});
-let left=0,newer=false;if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='neu')newer=true});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)left=Date.now();else if(newer&&!cur&&left&&Date.now()-left>6e4)location.reload();else if(left&&Date.now()-left>6e4&&posts.length&&!cur)steady()});
-setInterval(()=>{if(!document.hidden&&posts.length&&!cur){if(stamp()!==drawn)steady();else{ticks($('p-'+view));state()}}},3e4);
+addEventListener('pagehide',note);let left=0,newer=false;if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='neu')newer=true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){left=Date.now();note();return}const long=left&&Date.now()-left>6e4;if(newer&&!cur&&long)return location.reload();tock();renew();ask()});
+const tock=()=>{if(document.hidden||!posts.length)return;if(cur)ticks(box);else if(stamp()!==drawn)steady();else{ticks($('p-'+view));state()}};setInterval(tock,3e4);
 // Beim Berühren schon das größere Bild anfordern und die Farbfläche rechnen, dann ist beim Öffnen alles fertig
 let warm=0;document.addEventListener('pointerdown',e=>{const b=e.target.closest?.('[data-open]'),x=b&&leaks.find(l=>l.id===b.dataset.open)?.all[+b.dataset.i||0];if(!x)return;new Image().src=x.s;clearTimeout(warm);warm=setTimeout(()=>{const m=new Image;m.onload=()=>cur||softs.has(m.src+.56+0)||soft(document.createElement('i'),m,{dark:.56});m.src=x.m},40)},{passive:true});document.addEventListener('pointercancel',()=>clearTimeout(warm),{passive:true});
 // Daten übernehmen; o = bisherige Ansicht, wenn während der Nutzung neue Leaks kommen
 let raw='',moved=-1e4;
 const take=(d,o)=>{// Nur der Stand hat sich geändert, die Leaks nicht: Dann bleibt alles stehen
  const txt=JSON.stringify([d.posts,d.accounts.map(a=>[a.handle,a.name,a.avatar])]);if(o&&txt===raw){accs=accs.map(a=>({...a,okAt:d.accounts.find(b=>b.handle===a.handle)?.okAt}));checked=d.checkedAt;draw(true);return}raw=txt;
- const ok=/^img\/[\w.-]+$/,clean=p=>({...p,avatar:ok.test(p.avatar)?p.avatar:'',pics:(p.pics||[]).filter(x=>ok.test(x.f)&&ok.test(x.s)).map(x=>({...x,m:ok.test(x.m)?x.m:x.s,o:/^[\w-]+$/.test(x.o)?x.o:''}))}),num=p=>p&&/^\d+$/.test(p.id);posts=d.posts.filter(num).map(p=>({...clean(p),k:Array.isArray(p.k)?p.k:[],g:(Array.isArray(p.g)?p.g:[]).filter(x=>/^\d+$/.test(x)),rt:Array.isArray(p.rt)?p.rt.filter(h=>h!==p.handle):[],q:num(p.q)?clean(p.q):null}));accs=d.accounts.filter(a=>!a.avatar||ok.test(a.avatar));faces={};for(const p of posts)for(const x of[p,p.q])if(x?.avatar)faces[x.handle]=x.avatar;for(const a of accs)if(a.avatar)faces[a.handle]=a.avatar;checked=d.checkedAt;posts.sort((a,b)=>b.ts-a.ts);ver++;group();keepSaved();mark(o);const paint=()=>o?steady():draw();const soon=$('hero').querySelector('.sk')&&performance.now()>300&&!calm.matches;o?shift($('p-'+view),parts(view),paint):paint();if(soon)for(const e of $('p-start').children)e.animate({opacity:[.35,1]},{duration:320,easing:'ease-out'});ahead()};
-data.then(d=>{take(d);net.then(n=>{if(n.checkedAt>checked){waiting=n;renew()}},()=>{})},()=>{$('state').textContent='';$('hero').innerHTML=empty('new','Leaks laden gerade nicht','Prüfe deine Internetverbindung. Sobald es geht, lädt die Seite von selbst.')});
-// Beim Zurückkehren und alle fünf Minuten nach neuen Leaks sehen. Übernommen wird nur, wenn gerade kein Leak offen ist
+ const ok=/^img\/[\w.-]+$/,clean=p=>({...p,avatar:ok.test(p.avatar)?p.avatar:'',pics:(p.pics||[]).filter(x=>ok.test(x.f)&&ok.test(x.s)).map(x=>({...x,m:ok.test(x.m)?x.m:x.s,o:/^[\w-]+$/.test(x.o)?x.o:''}))}),num=p=>p&&/^\d+$/.test(p.id);posts=d.posts.filter(num).map(p=>({...clean(p),k:Array.isArray(p.k)?p.k:[],g:(Array.isArray(p.g)?p.g:[]).filter(x=>/^\d+$/.test(x)),rt:Array.isArray(p.rt)?p.rt.filter(h=>h!==p.handle):[],q:num(p.q)?clean(p.q):null}));accs=d.accounts.filter(a=>!a.avatar||ok.test(a.avatar));faces={};for(const p of posts)for(const x of[p,p.q])if(x?.avatar)faces[x.handle]=x.avatar;for(const a of accs)if(a.avatar)faces[a.handle]=a.avatar;checked=d.checkedAt;posts.sort((a,b)=>b.ts-a.ts);ver++;group();keepSaved();mark(o);const paint=()=>{if(o)return steady();draw(!!back);if(back)scrollTo(0,back.y);back=null};const soon=$('hero').querySelector('.sk')&&performance.now()>300&&!calm.matches;o?shift($('p-'+view),parts(view),paint):paint();if(soon)for(const e of $('p-start').children)e.animate({opacity:[.35,1]},{duration:320,easing:'ease-out'});ahead()};
+data.then(d=>{take(d);net.then(n=>{if(n.checkedAt>checked){waiting=n;renew()}},()=>{})},()=>{view='start';topic='Alles';who='';back=null;draw();$('state').textContent=$('themes').innerHTML='';$('hero').innerHTML=empty('new','Leaks laden gerade nicht','Prüfe deine Internetverbindung. Sobald es geht, lädt die Seite von selbst.')});
+// Beim Zurückkehren und alle fünf Minuten nach neuen Leaks sehen, nach einem Fehlschlag schon in einer halben. Übernommen wird nur, wenn gerade kein Leak offen ist
 let asked=Date.now(),waiting=null;
 const renew=()=>{if(waiting&&!cur&&!document.hidden){if(performance.now()-moved<600){setTimeout(renew,700);return}const d=waiting;waiting=null;take(d,{neu:[...neu]})}};
-const ask=()=>{if(document.hidden||Date.now()-asked<3e4)return;asked=Date.now();load().then(d=>{if(d.checkedAt>checked){waiting=d;renew()}}).catch(()=>{})};
-document.addEventListener('visibilitychange',ask);addEventListener('online',()=>{asked=0;ask()});setInterval(()=>{if(Date.now()-asked>3e5||!posts.length)ask()},3e4);box.addEventListener('close',()=>setTimeout(renew,900));
+const ask=()=>{if(document.hidden||Date.now()-asked<3e4)return;asked=Date.now();load('?'+asked).then(d=>{if(d.checkedAt>checked){waiting=d;renew()}}).catch(()=>{asked-=27e4})};
+addEventListener('online',()=>{asked=0;ask()});setInterval(()=>{if(Date.now()-asked>3e5||!posts.length)ask()},3e4);box.addEventListener('close',()=>setTimeout(renew,900));
 // Ziehen zum Aktualisieren. Verschoben werden nur main und der Tropfen, beides reine Transformationen
 {const main=document.querySelector('main'),tip=$('pull'),say=tip.querySelector('b'),NEED=84,HOLD=66,MARK={ok:'M5 12.500l4.500 4.500L19 7.500',no:'M12 6v7M12 17.500v.1'};let d=0,g=null,run=null,st='',wired=false;
 const look=d=>{const p=clamp(d/NEED,0,1),s=.25+.75*p,b=Math.sin(Math.PI*p);return{transform:`translate3d(0,${-26*(1-p)+Math.max(0,d-HOLD)*.32}px,0) scale(${s*(1-.2*b)},${s*(1+.24*b)})`,opacity:clamp(p*2.4-.2,0,1)}},still={transform:'none',opacity:1};
@@ -722,13 +738,15 @@ const refresh=async()=>{st='load';tip.classList.remove('ready');tip.classList.ad
   fresh=!!page&&!['style','script'].every(k=>page.includes(document.querySelector(k).textContent));if(fresh&&cur){newer=true;fresh=false}if(fresh)t='App wird erneuert'}catch{t='Keine Verbindung';m='no'}
  tell(t,m);await wait(fresh?700:1150);if(fresh&&!cur)return location.reload();
  tip.classList.remove('wide');tip.style.transition='width .22s var(--ease)';tip.style.width='46px';say.style.opacity=0;run?.stop();st='out';go(0,false,clear)};
-const start=e=>{if(st==='load'||cur&&!busy||e.touches.length>1||e.target.closest?.('input,#dock')){g=null;return}if(scrollY>0)return;const t=e.touches[0];g={x:t.clientX,y:t.clientY,on:false,from:0}},
+const start=e=>{if(g?.on){if(e.touches.length>1)return;stop()}if(st==='load'||cur&&!busy||e.touches.length>1||e.target.closest?.('input,#dock')){g=null;return}if(scrollY>0)return;const t=e.touches[0];g={x:t.clientX,y:t.clientY,on:false,from:0};
+  // Direkt am berührten Element lauschen: Verschwindet es unter dem Finger, weil neue Daten kommen, erfährt nur noch es selbst vom Loslassen
+  for(const k of['touchend','touchcancel'])e.target.addEventListener(k,stop,{passive:true})},
  move=e=>{if(!g)return;const t=e.touches[0],mx=t.clientX-g.x,my=t.clientY-g.y;
   if(!g.on){if(e.touches.length>1||scrollY>0||my<=0&&Math.abs(my)>2||Math.abs(mx)>Math.abs(my)){g=null;return}if(my<3){if(e.cancelable&&my>0)e.preventDefault();return}
    g.on=true;bye();const x=run?run.stop():0;if(!x)clear();st='pull';g.y=t.clientY;g.from=x?-250*Math.log(1-Math.min(x,170)/190):0;tip.className='glass on';tip.style.width=tip.style.transition='';say.textContent='';say.style.opacity='';main.style.willChange='transform'}
   if(e.cancelable)e.preventDefault();const raw=Math.max(0,g.from+t.clientY-g.y);show(190*(1-Math.exp(-raw/250)));tip.style.setProperty('--p',clamp(d/NEED,0,1));tip.classList.toggle('ready',d>=NEED)},
  stop=()=>{if(!g)return;const on=g.on;g=null;if(!on)return;d>=NEED?refresh():(st='out',go(0,false,clear))};
-document.addEventListener('touchstart',start,{passive:true});for(const t of['touchend','touchcancel'])document.addEventListener(t,stop,{passive:true});
+document.addEventListener('touchstart',start,{passive:true});
 // Der bremsende Zuhörer hängt nur dran, solange die Seite ganz oben steht. So bleibt das Scrollen überall sonst unberührt
 const wire=()=>{const on=scrollY<=1;if(on===wired||g?.on)return;wired=on;document[on?'addEventListener':'removeEventListener']('touchmove',move,{passive:false})};wire();addEventListener('scroll',wire,{passive:true})}
 if('serviceWorker'in navigator&&isSecureContext)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
