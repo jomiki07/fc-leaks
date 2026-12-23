@@ -412,7 +412,7 @@ def finish(D):
     if any(a['okAt'] == now for a in P['accounts']):
         P['checkedAt'] = now
     if not added and not files and P.get('checkedAt') == prev:  # niemand erreicht. Sonst zeigt die Seite den neuen Stand, auch ohne neue Leaks
-        print('NICHTS ZU VERÖFFENTLICHEN')
+        print('NICHTS ZU VERÖFFENTLICHEN: kein Account hat geantwortet')
         return
     (D / 'posts.json').write_text(json.dumps(P, ensure_ascii=False, separators=(',', ':')))
     if (D / '.git').exists():  # Repository: alles löschen, worauf die Seite nicht mehr verweist
