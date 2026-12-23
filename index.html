@@ -286,9 +286,10 @@ const TOPICS={'Alles':null,'Neu':null,'Im Trend':null,'SBCs':/\bSBC/i,'Promos':/
 const TABS=[['start','Start','home','EA FC Leaks'],['neu','Leaks','new','Leaks'],['bilder','Bilder','pic','Alle Bilder'],['gemerkt','Gemerkt','save','Gemerkt'],['quellen','Quellen','src','Quellen'],['suche','Suche','find','Suche']];
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 // Ein Widget darf auf dem iPhone nur Safari öffnen, nie die App vom Home-Bildschirm. Wer von dort kommt (…/?widget#<Kennung>), bekommt in Safari
-// darum "In der App öffnen". iOS kennt dafür webapp://…, beschreibt es aber nirgends. Klappt der Knopf einmal, geht es beim nächsten Mal von selbst
+// darum "In der App öffnen". iOS kennt dafür webapp://…, beschreibt es aber nirgends. Klappt der Knopf einmal, geht es beim nächsten Mal von selbst.
+// Geklappt hat er, wenn Safari binnen 6 Sekunden verlassen wird, ohne dass vorher jemand die Seite berührt
 const hop=new URLSearchParams(location.search).has('widget')&&navigator.standalone===false,inApp=id=>`webapp://${location.host}${location.pathname}#${id}`;
-const leap=()=>{const c=new AbortController,o={signal:c.signal,capture:true},end=ok=>{store.set('eafc-app',ok);c.abort()};document.addEventListener('visibilitychange',()=>{if(document.hidden)end(1)},o);addEventListener('pointerdown',()=>end(0),o)};
+const leap=()=>{const t=Date.now(),c=new AbortController,o={signal:c.signal,capture:true},end=ok=>{store.set('eafc-app',ok);c.abort()};document.addEventListener('visibilitychange',()=>{if(document.hidden)end(+(Date.now()-t<6e3))},o);addEventListener('pointerdown',()=>end(0),o)};
 if(hop&&store.get('eafc-app',0)&&/^#\d+$/.test(location.hash)){leap();location.href=inApp(location.hash.slice(1))}
 // Gemerkte Leaks bleiben als Text mit X-Link, auch wenn sie nach 7 Tagen aus posts.json fallen
 let keep=store.get('eafc-keep',{});
